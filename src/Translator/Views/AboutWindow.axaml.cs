@@ -35,7 +35,7 @@ public partial class AboutWindow : Window
         VersionText.Text = $"版本 {version} ({os} · {arch})";
     }
 
-    public static void ShowSingleton(Window owner, Action? checkForUpdates = null)
+    public static void ShowSingleton(Window? owner, Action? checkForUpdates = null)
     {
         if (_instance is { } existing)
         {
@@ -53,7 +53,7 @@ public partial class AboutWindow : Window
                 _instance = null;
         };
 
-        if (owner.IsVisible)
+        if (owner is { IsVisible: true })
         {
             window.Show(owner);
         }

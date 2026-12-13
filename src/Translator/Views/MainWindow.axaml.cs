@@ -18,8 +18,6 @@ namespace Translator.Views;
 
 public partial class MainWindow : Window
 {
-    private SettingsWindow? _settingsWindow;
-    private HistoryWindow? _historyWindow;
     private MainWindowViewModel? _observedVm;
     private bool _isResizingSidebar;
     private double _sidebarResizeStartX;
@@ -50,10 +48,6 @@ public partial class MainWindow : Window
             }
 
             viewModel.PropertyChanged += OnVmPropertyChanged;
-            viewModel.OpenSettingsRequested ??= OpenSettings;
-            viewModel.OpenHistoryRequested ??= OpenHistory;
-            viewModel.ShowPopupRequested ??= ShowLivePopup;
-            viewModel.RequestPermissionGuidanceRequested ??= ShowPermissionGuidance;
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Enter, modifier), Command = viewModel.TranslateCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.OemComma, modifier), Command = viewModel.OpenSettingsCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Alt), Command = viewModel.CaptureScreenshotTranslateCommand });
@@ -79,6 +73,15 @@ public partial class MainWindow : Window
                 svc.Settings.WindowWidth = Math.Round(Width);
                 svc.Settings.WindowHeight = Math.Round(Height);
                 svc.SaveSettings();
+            }
+        };
+
+        Closed += (_, _) =>
+        {
+            if (_observedVm is not null)
+            {
+                _observedVm.PropertyChanged -= OnVmPropertyChanged;
+                _observedVm = null;
             }
         };
     }
@@ -209,118 +212,6 @@ public partial class MainWindow : Window
             transform.Y = 0;
             WorkspaceHost.Opacity = 1;
         }, DispatcherPriority.Render);
-    }
-
-    private void ShowLivePopup(PopupWindowViewModel popupVm)
-    {
-        var popup = new PopupWindow { DataContext = popupVm };
-        popup.Show();
-    }
-
-    private void ShowPermissionGuidance(Services.MacPermissionKind kind)
-    {
-        var dialog = new PermissionDialog(kind);
-        var owner = _settingsWindow ?? (Window)this;
-        dialog.Show(owner);
-    }
-
-    private void OpenSettings()
-    {
-        if (_settingsWindow is not null)
-        {
-            _settingsWindow.Activate();
-            return;
-        }
-
-        var services = (DataContext as MainWindowViewModel)?.Services;
-        var viewModel = new SettingsWindowViewModel(services)
-        {
-            PreviewScreenshotPopupRequested = () =>
-            {
-                if (DataContext is MainWindowViewModel main && main.Services?.Screenshot.IsOcrAvailable == true)
-                {
-                    _ = main.CaptureScreenshotTranslateCommand.ExecuteAsync(null);
-                    return;
-                }
-                OpenPopupPreview(isSelection: false);
-            },
-            PreviewSelectionPopupRequested = () => OpenPopupPreview(isSelection: true),
-            CheckForUpdatesRequested = () =>
-            {
-                if (services is not null)
-                    UpdateWindowService.CheckInteractively(services, _settingsWindow ?? (Window)this);
-            }
-        };
-        _settingsWindow = new SettingsWindow { DataContext = viewModel };
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-        _settingsWindow.Show(this);
-    }
-
-    private void OpenHistory()
-    {
-        if (_historyWindow is not null)
-        {
-            _historyWindow.Activate();
-            return;
-        }
-
-        var services = (DataContext as MainWindowViewModel)?.Services;
-        var viewModel = new HistoryWindowViewModel(services)
-        {
-            OpenInMainWindowRequested = item =>
-            {
-                if (DataContext is MainWindowViewModel main)
-                    main.SelectHistoryItemCommand.Execute(item);
-                _historyWindow?.Close();
-                Activate();
-            }
-        };
-
-        _historyWindow = new HistoryWindow { DataContext = viewModel };
-        _historyWindow.Closed += (_, _) => _historyWindow = null;
-        _historyWindow.Show(this);
-    }
-
-    private void OpenPopupPreview(bool isSelection)
-    {
-        if (_settingsWindow is not { } settings || DataContext is not MainWindowViewModel main)
-            return;
-
-        var item = main.RecentGroups.SelectMany(group => group.Items)
-            .FirstOrDefault(item => item.IsWordMode == isSelection);
-        var viewModel = new PopupWindowViewModel
-        {
-            IsSelectionPopup = isSelection,
-            IsWordMode = isSelection,
-            PopupKindTitle = isSelection ? "划词翻译" : "截图翻译",
-            SourceText = isSelection ? "explore" : "The best way to explore a new city is to get a little lost. Take a side street, follow the smell of fresh bread, and see where the morning takes you.",
-            TranslatedText = isSelection ? string.Empty : "想好好逛一座陌生的城市，不妨先迷个路。拐进一条小巷，循着刚出炉的面包香，看看这个清晨会带你去哪里。"
-        };
-        if (item is not null)
-        {
-            viewModel.LanguagePairText = item.LanguagePairDisplay;
-            viewModel.SourceText = item.SourceText;
-            viewModel.TranslatedText = item.TranslatedText;
-        }
-
-        var popup = new PopupWindow { DataContext = viewModel };
-        viewModel.OpenInMainWindowRequested = () =>
-        {
-            if (item is not null)
-            {
-                main.SelectHistoryItemCommand.Execute(item);
-            }
-            else
-            {
-                main.NewTranslationCommand.Execute(null);
-                main.SourceText = viewModel.SourceText;
-            }
-
-            popup.Close();
-            settings.Close();
-            Activate();
-        };
-        popup.Show(settings);
     }
 
     private void SelectModel(object? sender, SelectionChangedEventArgs e)

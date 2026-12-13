@@ -24,7 +24,7 @@ public static class UpdateWindowService
         return true;
     }
 
-    public static void CheckInteractively(AppServices services, Window owner)
+    public static void CheckInteractively(AppServices services, Window? owner)
     {
         if (ActivateExisting()) return;
 
@@ -33,7 +33,7 @@ public static class UpdateWindowService
         _ = viewModel.CheckAsync();
     }
 
-    public static async Task CheckAutomaticallyAsync(AppServices services, Window owner)
+    public static async Task CheckAutomaticallyAsync(AppServices services, Func<Window?> getOwner)
     {
         if (_currentWindow is not null || _isPreparingInBackground) return;
 
@@ -58,7 +58,7 @@ public static class UpdateWindowService
             {
                 if (_currentWindow is not null) return;
                 viewModel.ShowAvailable(release);
-                Show(viewModel, owner);
+                Show(viewModel, getOwner());
             });
             return;
         }
@@ -77,11 +77,11 @@ public static class UpdateWindowService
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             if (_currentWindow is not null) return;
-            Show(viewModel, owner);
+            Show(viewModel, getOwner());
         });
     }
 
-    private static void Show(UpdateViewModel viewModel, Window owner)
+    private static void Show(UpdateViewModel viewModel, Window? owner)
     {
         var window = new UpdateWindow(viewModel);
         _currentWindow = window;
@@ -91,7 +91,7 @@ public static class UpdateWindowService
                 _currentWindow = null;
         };
 
-        if (owner.IsVisible)
+        if (owner is { IsVisible: true })
         {
             window.Show(owner);
         }

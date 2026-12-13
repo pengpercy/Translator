@@ -25,18 +25,18 @@
                       Command="{Binding ShowMainWindowCommand}">
                 <TrayIcon.Menu>
                     <NativeMenu>
-                        <NativeMenuItem Header="显示主窗口" Command="{Binding ShowMainWindowCommand}" />
-                        <NativeMenuItem Header="新建翻译" Command="{Binding NewTranslationCommand}" />
+                        <NativeMenuItem Header="显示主窗口" Gesture="Cmd+0" Command="{Binding ShowMainWindowCommand}" />
+                        <NativeMenuItem Header="新建翻译" Gesture="Cmd+N" Command="{Binding NewTranslationCommand}" />
                         <NativeMenuItemSeparator />
-                        <NativeMenuItem Header="截图翻译" Command="{Binding CaptureScreenshotTranslateCommand}" />
-                        <NativeMenuItem Header="划词翻译" Command="{Binding CaptureSelectionTranslateCommand}" />
+                        <NativeMenuItem Header="截图翻译" Gesture="Ctrl+Alt+S" Command="{Binding CaptureScreenshotTranslateCommand}" />
+                        <NativeMenuItem Header="划词翻译" Gesture="Ctrl+Alt+W" Command="{Binding CaptureSelectionTranslateCommand}" />
                         <NativeMenuItemSeparator />
-                        <NativeMenuItem Header="全部历史记录" Command="{Binding OpenAllHistoryCommand}" />
-                        <NativeMenuItem Header="设置..." Command="{Binding OpenSettingsCommand}" />
-                        <NativeMenuItem Header="检查更新..." Command="{Binding CheckForUpdatesCommand}" />
-                        <NativeMenuItem Header="关于 Translator" Command="{Binding OpenAboutCommand}" />
+                        <NativeMenuItem Header="全部历史记录" Gesture="Cmd+Shift+H" Command="{Binding OpenAllHistoryCommand}" />
+                        <NativeMenuItem Header="设置..." Gesture="Cmd+," Command="{Binding OpenSettingsCommand}" />
+                        <NativeMenuItem Header="检查更新..." Gesture="Cmd+U" Command="{Binding CheckForUpdatesCommand}" />
+                        <NativeMenuItem Header="关于 Translator" Gesture="Cmd+I" Command="{Binding OpenAboutCommand}" />
                         <NativeMenuItemSeparator />
-                        <NativeMenuItem Header="退出 Translator" Command="{Binding QuitAppCommand}" />
+                        <NativeMenuItem Header="退出 Translator" Gesture="Cmd+Q" Command="{Binding QuitAppCommand}" />
                     </NativeMenu>
                 </TrayIcon.Menu>
             </TrayIcon>

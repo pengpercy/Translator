@@ -546,7 +546,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void NewTranslation() => ClearInput();
+    private void NewTranslation()
+    {
+        ClearInput();
+        ShowMainWindowRequested?.Invoke();
+    }
 
     [RelayCommand(CanExecute = nameof(CanTranslate))]
     private Task TranslateAsync() => ExecuteTranslateAsync(force: false);
@@ -881,12 +885,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 TranslatedText = popupVm.TranslatedText;
                 IsWordMode = popupVm.IsWordMode;
                 popupVm.CloseRequested?.Invoke();
+                ShowMainWindowRequested?.Invoke();
             };
             ShowPopupRequested(popupVm);
             await popupVm.TranslateTextAsync(outcome.Text, SelectedTargetLanguage?.Code ?? _services.Settings.DefaultTargetLang);
         }
         else
         {
+            ShowMainWindowRequested?.Invoke();
             SourceText = outcome.Text;
             await TranslateAsync();
         }
@@ -922,12 +928,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 TranslatedText = popupVm.TranslatedText;
                 IsWordMode = popupVm.IsWordMode;
                 popupVm.CloseRequested?.Invoke();
+                ShowMainWindowRequested?.Invoke();
             };
             ShowPopupRequested(popupVm);
             await popupVm.TranslateTextAsync(selectedText, SelectedTargetLanguage?.Code ?? _services.Settings.DefaultTargetLang);
         }
         else
         {
+            ShowMainWindowRequested?.Invoke();
             SourceText = selectedText;
             await TranslateAsync();
         }

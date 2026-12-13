@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Keep the app running in the system tray when closing the main window, destroying and recreating the window on demand while preserving translation state and global shortcuts.
+- Reopen the main window cleanly from the system tray icon, tray menu, macOS Dock icon, or single-instance relaunch, and allow opening Settings, History, About, and Update windows independently when the main window is closed.
+- Add keyboard shortcuts to all system tray menu items (automatically adapted to `Cmd` on macOS and `Ctrl` on Windows/Linux).
+
 ## 0.1.2
 
 - Add native About window (accessible from the application menu and tray menu) and an About tab in Settings.

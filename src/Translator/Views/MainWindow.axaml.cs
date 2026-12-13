@@ -338,6 +338,26 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void OnSourceLangFlyoutOpened(object? sender, EventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+            vm.SourceLanguageSearch = string.Empty;
+        Dispatcher.UIThread.Post(() => SourceLangSearchBox.Focus(), DispatcherPriority.Input);
+    }
+
+    private void OnTargetLangFlyoutOpened(object? sender, EventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm)
+            vm.TargetLanguageSearch = string.Empty;
+        Dispatcher.UIThread.Post(() => TargetLangSearchBox.Focus(), DispatcherPriority.Input);
+    }
+
+    private void OnSourceLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        SourceLangButton.Flyout?.Hide();
+
+    private void OnTargetLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        TargetLangButton.Flyout?.Hide();
+
     private void StartSidebarResize(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || DataContext is not MainWindowViewModel vm)

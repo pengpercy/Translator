@@ -246,30 +246,107 @@
                 <Grid RowDefinitions="44,*,46" Margin="28,12,28,10">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="-8,0,0,0" VerticalAlignment="Center">
-                            <ComboBox Classes="picker bare language" ItemsSource="{Binding SourceLanguages}" SelectedItem="{Binding SelectedSourceLanguage}"
-                                      AutomationProperties.Name="源语言">
-                                <ComboBox.SelectionBoxItemTemplate>
-                                    <DataTemplate x:DataType="models:LanguageItem">
-                                        <StackPanel Orientation="Horizontal" Spacing="9">
-                                            <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                                            <TextBlock Classes="caption" Text="{Binding $parent[views:MainWindow].DataContext.DetectedLanguageName}"
-                                                       IsVisible="{Binding $parent[views:MainWindow].DataContext.IsAutoDetect}" VerticalAlignment="Center" />
+                            <Button x:Name="SourceLangButton" Classes="plain langTrigger" AutomationProperties.Name="源语言">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedSourceLanguage?.DisplayName, FallbackValue=自动检测}"
+                                               FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Classes="caption" Text="{Binding DetectedLanguageName}"
+                                               IsVisible="{Binding IsAutoDetect}" VerticalAlignment="Center" Margin="0,1,0,0" />
+                                    <Path Classes="glyph accent" Width="10" Height="10" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="langPopover" Opened="OnSourceLangFlyoutOpened">
+                                        <StackPanel Spacing="6" Width="216">
+                                            <Grid>
+                                                <TextBox x:Name="SourceLangSearchBox" Classes="input search" Height="26"
+                                                         Text="{Binding SourceLanguageSearch}" PlaceholderText="搜索语言…" AutomationProperties.Name="搜索源语言" />
+                                                <Path Classes="glyph searchIcon" Data="{StaticResource IconSearch}" HorizontalAlignment="Left" Margin="8,0,0,0" />
+                                            </Grid>
+                                            <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding FilteredSourceLanguages}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:LanguageItem">
+                                                            <Button Classes="plain langOption" Click="OnSourceLangItemClicked"
+                                                                    Command="{Binding $parent[views:MainWindow].DataContext.SelectSourceLanguageCommand}"
+                                                                    CommandParameter="{Binding}">
+                                                                <Classes.active>
+                                                                    <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                        <Binding Path="$parent[views:MainWindow].DataContext.SelectedSourceLanguage" />
+                                                                        <Binding />
+                                                                    </MultiBinding>
+                                                                </Classes.active>
+                                                                <Grid ColumnDefinitions="*,Auto,16" ColumnSpacing="6">
+                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" VerticalAlignment="Center" />
+                                                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding NameEn}" VerticalAlignment="Center" />
+                                                                    <Path Grid.Column="2" Classes="glyph accent" Width="12" Height="12" Data="{StaticResource IconCheck}">
+                                                                        <Path.IsVisible>
+                                                                            <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                                <Binding Path="$parent[views:MainWindow].DataContext.SelectedSourceLanguage" />
+                                                                                <Binding />
+                                                                            </MultiBinding>
+                                                                        </Path.IsVisible>
+                                                                    </Path>
+                                                                </Grid>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
                                         </StackPanel>
-                                    </DataTemplate>
-                                </ComboBox.SelectionBoxItemTemplate>
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="models:LanguageItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
                             <Button Classes="plain icon" Command="{Binding SwapLanguagesCommand}" ToolTip.Tip="交换语言" AutomationProperties.Name="交换语言">
                                 <Path Classes="glyph" Data="{StaticResource IconSwap}" />
                             </Button>
-                            <ComboBox Classes="picker bare language" ItemsSource="{Binding TargetLanguages}" SelectedItem="{Binding SelectedTargetLanguage}"
-                                      AutomationProperties.Name="目标语言">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="models:LanguageItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
+                            <Button x:Name="TargetLangButton" Classes="plain langTrigger" AutomationProperties.Name="目标语言">
+                                <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedTargetLanguage?.DisplayName, FallbackValue=简体中文}"
+                                               FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                                    <Path Classes="glyph accent" Width="10" Height="10" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="langPopover" Opened="OnTargetLangFlyoutOpened">
+                                        <StackPanel Spacing="6" Width="216">
+                                            <Grid>
+                                                <TextBox x:Name="TargetLangSearchBox" Classes="input search" Height="26"
+                                                         Text="{Binding TargetLanguageSearch}" PlaceholderText="搜索语言…" AutomationProperties.Name="搜索目标语言" />
+                                                <Path Classes="glyph searchIcon" Data="{StaticResource IconSearch}" HorizontalAlignment="Left" Margin="8,0,0,0" />
+                                            </Grid>
+                                            <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                                <ItemsControl ItemsSource="{Binding FilteredTargetLanguages}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:LanguageItem">
+                                                            <Button Classes="plain langOption" Click="OnTargetLangItemClicked"
+                                                                    Command="{Binding $parent[views:MainWindow].DataContext.SelectTargetLanguageCommand}"
+                                                                    CommandParameter="{Binding}">
+                                                                <Classes.active>
+                                                                    <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                        <Binding Path="$parent[views:MainWindow].DataContext.SelectedTargetLanguage" />
+                                                                        <Binding />
+                                                                    </MultiBinding>
+                                                                </Classes.active>
+                                                                <Grid ColumnDefinitions="*,Auto,16" ColumnSpacing="6">
+                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13" VerticalAlignment="Center" />
+                                                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding NameEn}" VerticalAlignment="Center" />
+                                                                    <Path Grid.Column="2" Classes="glyph accent" Width="12" Height="12" Data="{StaticResource IconCheck}">
+                                                                        <Path.IsVisible>
+                                                                            <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                                <Binding Path="$parent[views:MainWindow].DataContext.SelectedTargetLanguage" />
+                                                                                <Binding />
+                                                                            </MultiBinding>
+                                                                        </Path.IsVisible>
+                                                                    </Path>
+                                                                </Grid>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
                         </StackPanel>
                         <Button Grid.Column="1" Classes="plain icon" Command="{Binding ClearInputCommand}" IsEnabled="{Binding HasSourceText}"
                                 ToolTip.Tip="清空原文" AutomationProperties.Name="清空原文" Margin="0,0,-6,0">

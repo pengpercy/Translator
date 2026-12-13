@@ -53,6 +53,10 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     // Language bar
     public ObservableCollection<LanguageItem> SourceLanguages { get; } = [];
     public ObservableCollection<LanguageItem> TargetLanguages { get; } = [];
+    public ObservableCollection<LanguageItem> FilteredSourceLanguages { get; } = [];
+    public ObservableCollection<LanguageItem> FilteredTargetLanguages { get; } = [];
+    [ObservableProperty] private string _sourceLanguageSearch = string.Empty;
+    [ObservableProperty] private string _targetLanguageSearch = string.Empty;
     [ObservableProperty] private LanguageItem? _selectedSourceLanguage;
     [ObservableProperty] private LanguageItem? _selectedTargetLanguage;
     [ObservableProperty] private string _detectedLanguageName = "英语";
@@ -144,6 +148,57 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             SourceLanguages.Add(lang);
         foreach (var lang in LanguageCatalog.GetTargetLanguages(preferChinese: true))
             TargetLanguages.Add(lang);
+        RefreshFilteredSourceLanguages();
+        RefreshFilteredTargetLanguages();
+    }
+
+    partial void OnSourceLanguageSearchChanged(string value) => RefreshFilteredSourceLanguages();
+    partial void OnTargetLanguageSearchChanged(string value) => RefreshFilteredTargetLanguages();
+
+    private void RefreshFilteredSourceLanguages()
+    {
+        var q = SourceLanguageSearch.Trim();
+        FilteredSourceLanguages.Clear();
+        foreach (var lang in SourceLanguages)
+        {
+            if (MatchesLanguageQuery(lang, q))
+                FilteredSourceLanguages.Add(lang);
+        }
+    }
+
+    private void RefreshFilteredTargetLanguages()
+    {
+        var q = TargetLanguageSearch.Trim();
+        FilteredTargetLanguages.Clear();
+        foreach (var lang in TargetLanguages)
+        {
+            if (MatchesLanguageQuery(lang, q))
+                FilteredTargetLanguages.Add(lang);
+        }
+    }
+
+    private static bool MatchesLanguageQuery(LanguageItem lang, string query)
+    {
+        if (string.IsNullOrEmpty(query)) return true;
+        return lang.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)
+               || lang.NameEn.Contains(query, StringComparison.OrdinalIgnoreCase)
+               || lang.Code.Contains(query, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [RelayCommand]
+    private void SelectSourceLanguage(LanguageItem? lang)
+    {
+        if (lang is null) return;
+        SelectedSourceLanguage = lang;
+        SourceLanguageSearch = string.Empty;
+    }
+
+    [RelayCommand]
+    private void SelectTargetLanguage(LanguageItem? lang)
+    {
+        if (lang is null) return;
+        SelectedTargetLanguage = lang;
+        TargetLanguageSearch = string.Empty;
     }
 
     private void ApplySettingsFromStore()

@@ -10,9 +10,33 @@
             <NativeMenuItem Header="设置..." Gesture="Cmd+," Command="{Binding OpenSettingsCommand}" />
             <NativeMenuItemSeparator />
             <NativeMenuItem Header="截图翻译" Gesture="Ctrl+Alt+S" Command="{Binding CaptureScreenshotTranslateCommand}" />
-            <NativeMenuItem Header="全部历史记录" Command="{Binding OpenAllHistoryCommand}" />
+            <NativeMenuItem Header="划词翻译" Gesture="Ctrl+Alt+W" Command="{Binding CaptureSelectionTranslateCommand}" />
+            <NativeMenuItemSeparator />
+            <NativeMenuItem Header="全部历史记录" Gesture="Cmd+Shift+H" Command="{Binding OpenAllHistoryCommand}" />
         </NativeMenu>
     </NativeMenu.Menu>
+    <TrayIcon.Icons>
+        <TrayIcons>
+            <TrayIcon Icon="avares://Translator/Assets/Branding/app_icon_small.png"
+                      ToolTipText="Translator"
+                      Command="{Binding ShowMainWindowCommand}">
+                <TrayIcon.Menu>
+                    <NativeMenu>
+                        <NativeMenuItem Header="显示主窗口" Command="{Binding ShowMainWindowCommand}" />
+                        <NativeMenuItem Header="新建翻译" Command="{Binding NewTranslationCommand}" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="截图翻译" Command="{Binding CaptureScreenshotTranslateCommand}" />
+                        <NativeMenuItem Header="划词翻译" Command="{Binding CaptureSelectionTranslateCommand}" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="全部历史记录" Command="{Binding OpenAllHistoryCommand}" />
+                        <NativeMenuItem Header="设置..." Command="{Binding OpenSettingsCommand}" />
+                        <NativeMenuItemSeparator />
+                        <NativeMenuItem Header="退出 Translator" Command="{Binding QuitAppCommand}" />
+                    </NativeMenu>
+                </TrayIcon.Menu>
+            </TrayIcon>
+        </TrayIcons>
+    </TrayIcon.Icons>
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>

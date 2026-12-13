@@ -6,10 +6,54 @@
         xmlns:conv="using:Translator.Converters"
         xmlns:chrome="using:Avalonia.Controls.Chrome"
         x:Class="Translator.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
-        Classes="translator" Classes.mac="{Binding IsMacOS}" Title="Translator" Width="980" Height="640" MinWidth="820" MinHeight="520"
+        Classes="translator" Classes.mac="{Binding IsMacOS}" Title="Translator"
+        Icon="avares://Translator/Assets/Branding/app_icon.png"
+        WindowStartupLocation="CenterScreen"
+        Width="980" Height="640" MinWidth="820" MinHeight="520"
         ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="44" WindowDecorations="Full"
         chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
         Background="{DynamicResource WindowBackgroundBrush}" Topmost="{Binding IsAlwaysOnTop}">
+    <NativeMenu.Menu>
+        <NativeMenu>
+            <NativeMenuItem Header="文件">
+                <NativeMenu>
+                    <NativeMenuItem Header="新建翻译" Gesture="Cmd+N" Command="{Binding NewTranslationCommand}" />
+                    <NativeMenuItem Header="全部历史记录" Gesture="Cmd+Shift+H" Command="{Binding OpenAllHistoryCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="截图翻译" Gesture="Ctrl+Alt+S" Command="{Binding CaptureScreenshotTranslateCommand}" />
+                    <NativeMenuItem Header="划词翻译" Gesture="Ctrl+Alt+W" Command="{Binding CaptureSelectionTranslateCommand}" />
+                </NativeMenu>
+            </NativeMenuItem>
+            <NativeMenuItem Header="编辑">
+                <NativeMenu>
+                    <NativeMenuItem Header="粘贴原文" Gesture="Cmd+Shift+V" Command="{Binding PasteCommand}" />
+                    <NativeMenuItem Header="复制原文" Command="{Binding CopySourceCommand}" />
+                    <NativeMenuItem Header="复制译文" Gesture="Cmd+Shift+C" Command="{Binding CopyTargetCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="清空原文" Gesture="Cmd+K" Command="{Binding ClearInputCommand}" />
+                </NativeMenu>
+            </NativeMenuItem>
+            <NativeMenuItem Header="翻译">
+                <NativeMenu>
+                    <NativeMenuItem Header="执行翻译" Gesture="Cmd+Enter" Command="{Binding TranslateCommand}" />
+                    <NativeMenuItem Header="重新翻译" Gesture="Cmd+R" Command="{Binding RetryTranslateCommand}" />
+                    <NativeMenuItem Header="交换语言" Gesture="Cmd+Shift+X" Command="{Binding SwapLanguagesCommand}" />
+                    <NativeMenuItemSeparator />
+                    <NativeMenuItem Header="翻译模式" Gesture="Cmd+1" Command="{Binding SelectModeByNameCommand}" CommandParameter="Translate" />
+                    <NativeMenuItem Header="润色模式" Gesture="Cmd+2" Command="{Binding SelectModeByNameCommand}" CommandParameter="Polishing" />
+                    <NativeMenuItem Header="总结模式" Gesture="Cmd+3" Command="{Binding SelectModeByNameCommand}" CommandParameter="Summarize" />
+                    <NativeMenuItem Header="分析模式" Gesture="Cmd+4" Command="{Binding SelectModeByNameCommand}" CommandParameter="Analyze" />
+                    <NativeMenuItem Header="解释代码" Gesture="Cmd+5" Command="{Binding SelectModeByNameCommand}" CommandParameter="ExplainCode" />
+                </NativeMenu>
+            </NativeMenuItem>
+            <NativeMenuItem Header="视图">
+                <NativeMenu>
+                    <NativeMenuItem Header="显示/隐藏侧边栏" Gesture="Cmd+B" Command="{Binding ToggleSidebarCommand}" />
+                    <NativeMenuItem Header="置顶窗口" Gesture="Cmd+Shift+P" Command="{Binding ToggleAlwaysOnTopCommand}" />
+                </NativeMenu>
+            </NativeMenuItem>
+        </NativeMenu>
+    </NativeMenu.Menu>
     <Window.Styles>
         <Style Selector="Window.mac Button.modeSegment">
             <Setter Property="Padding" Value="16,0" />
@@ -394,7 +438,7 @@
             <Border Grid.Row="2" Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="*,Auto" Margin="28,0">
                     <ComboBox Classes="picker bare" FontSize="12" Margin="-8,0,0,0" HorizontalAlignment="Left" ItemsSource="{Binding AvailableModels}"
-                              SelectedItem="{Binding CurrentModelName, Mode=OneWay}" SelectionChanged="SelectModel" AutomationProperties.Name="翻译模型" />
+                              SelectedItem="{Binding CurrentModelName, Mode=TwoWay}" AutomationProperties.Name="翻译模型" />
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsVisible="{Binding !CanManualSave}">
                         <Path Classes="glyph" Data="{StaticResource IconHistory}" Width="15" Height="15" />
                         <TextBlock Classes="caption" Text="{Binding SaveStatusText}" VerticalAlignment="Center" />

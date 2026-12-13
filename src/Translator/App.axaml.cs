@@ -43,20 +43,33 @@ public partial class App : Application
             var vm = new MainWindowViewModel(services);
             DataContext = vm;
 
+            if (OperatingSystem.IsMacOS())
+            {
+                MacMenuLocalization.SetMacDockIcon();
+                if (NativeMenu.GetMenu(this) is { } appMenu)
+                    MacMenuLocalization.AttachAppMenu(appMenu, isChinese: true);
+            }
+
             var mainWindow = new MainWindow
             {
                 DataContext = vm
             };
             desktop.MainWindow = mainWindow;
+            MacMenuLocalization.AttachWindowMenu(mainWindow);
 
-            SingleInstance?.SetActivateHandler(() =>
+            void ActivateMainWindow()
             {
                 if (mainWindow.WindowState == WindowState.Minimized)
                     mainWindow.WindowState = WindowState.Normal;
                 if (!mainWindow.IsVisible)
                     mainWindow.Show();
                 mainWindow.Activate();
-            });
+            }
+
+            vm.ShowMainWindowRequested = ActivateMainWindow;
+            vm.QuitAppRequested = () => desktop.Shutdown();
+
+            SingleInstance?.SetActivateHandler(ActivateMainWindow);
 
             desktop.Exit += (_, _) =>
             {

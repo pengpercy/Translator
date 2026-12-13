@@ -252,7 +252,8 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
             s.Provider = provider;
         s.ApiBaseUrl = ApiBaseUrl.Trim();
         s.ApiKey = ApiKey;
-        s.Model = SelectedModel.Trim();
+        if (!string.IsNullOrWhiteSpace(SelectedModel))
+            s.Model = SelectedModel.Trim();
         if (Enum.TryParse<LanguageDetectionEngine>(SelectedDetectionEngine?.Value, out var engine))
             s.DetectionEngine = engine;
 

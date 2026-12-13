@@ -3,6 +3,7 @@
         x:Class="Translator.Views.PermissionDialog"
         Classes="translator"
         Title="需要系统权限"
+        Icon="avares://Translator/Assets/Branding/app_icon.png"
         Width="410" SizeToContent="Height"
         CanResize="False" CanMaximize="False" CanMinimize="False"
         WindowStartupLocation="CenterOwner"

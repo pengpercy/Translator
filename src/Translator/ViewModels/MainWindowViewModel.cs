@@ -18,6 +18,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _detectDebounceCts;
     private long? _currentRecordId;
     private bool _suppressAutoDetect;
+    private bool _isSyncingSettings;
     private string? _lastTranslatedKey;
 
     public AppServices? Services => _services;
@@ -104,6 +105,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isSavedToHistory;
 
     // Window navigation callbacks
+    public Action? ShowMainWindowRequested { get; set; }
+    public Action? QuitAppRequested { get; set; }
     public Action? OpenSettingsRequested { get; set; }
     public Action? OpenHistoryRequested { get; set; }
     public Action<string>? ShowToastRequested { get; set; }
@@ -176,16 +179,30 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void SyncModelsFromSettings(AppSettings s)
     {
-        if (s.CachedModels is { Count: > 0 })
+        _isSyncingSettings = true;
+        try
         {
-            AvailableModels.Clear();
-            foreach (var m in s.CachedModels)
-                AvailableModels.Add(m);
-        }
+            var desired = s.CachedModels is { Count: > 0 }
+                ? new List<string>(s.CachedModels)
+                : ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "deepseek-chat", "claude-3-5-sonnet-latest", "gemini-2.5-flash"];
 
-        CurrentModelName = s.Model;
-        if (!string.IsNullOrWhiteSpace(s.Model) && !AvailableModels.Contains(s.Model))
-            AvailableModels.Insert(0, s.Model);
+            if (!string.IsNullOrWhiteSpace(s.Model) && !desired.Contains(s.Model))
+                desired.Insert(0, s.Model);
+
+            if (!AvailableModels.SequenceEqual(desired))
+            {
+                AvailableModels.Clear();
+                foreach (var m in desired)
+                    AvailableModels.Add(m);
+            }
+
+            if (!string.IsNullOrWhiteSpace(s.Model))
+                CurrentModelName = s.Model;
+        }
+        finally
+        {
+            _isSyncingSettings = false;
+        }
     }
 
     private void SyncGlobalHotkeys()
@@ -321,6 +338,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     partial void OnCurrentModelNameChanged(string value)
     {
         TranslateCommand.NotifyCanExecuteChanged();
+        if (!_isSyncingSettings && _services is not null && !string.IsNullOrWhiteSpace(value) && _services.Settings.Model != value)
+        {
+            _services.Settings.Model = value;
+            _services.SaveSettings();
+        }
     }
 
     partial void OnIsTranslatingChanged(bool value)
@@ -731,6 +753,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _services.SaveSettings();
         }
     }
+
+    [RelayCommand]
+    private void ShowMainWindow() => ShowMainWindowRequested?.Invoke();
+
+    [RelayCommand]
+    private void QuitApp() => QuitAppRequested?.Invoke();
 
     [RelayCommand]
     private void OpenSettings() => OpenSettingsRequested?.Invoke();

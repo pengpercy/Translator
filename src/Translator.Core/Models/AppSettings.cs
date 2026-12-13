@@ -37,6 +37,8 @@ public sealed class AppSettings
     // Window state
     public bool IsSidebarOpen { get; set; } = true;
     public double SidebarWidth { get; set; } = 240;
+    public double WindowWidth { get; set; } = 980;
+    public double WindowHeight { get; set; } = 640;
     public bool IsAlwaysOnTop { get; set; }
 }
 

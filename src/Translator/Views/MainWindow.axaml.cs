@@ -40,6 +40,14 @@ public partial class MainWindow : Window
             if (_observedVm is not { } viewModel)
                 return;
 
+            if (viewModel.Services?.Settings is { } saved)
+            {
+                if (saved.WindowWidth >= MinWidth && saved.WindowWidth <= 3840)
+                    Width = saved.WindowWidth;
+                if (saved.WindowHeight >= MinHeight && saved.WindowHeight <= 2160)
+                    Height = saved.WindowHeight;
+            }
+
             viewModel.PropertyChanged += OnVmPropertyChanged;
             viewModel.OpenSettingsRequested ??= OpenSettings;
             viewModel.OpenHistoryRequested ??= OpenHistory;
@@ -60,6 +68,17 @@ public partial class MainWindow : Window
         {
             UpdateModeSegmentPill(animate: false);
             UpdateSidebarSelectionPill(animate: false);
+        };
+
+        Closing += (_, _) =>
+        {
+            if (WindowState == WindowState.Normal && DataContext is MainWindowViewModel { Services: { } svc } &&
+                Width >= MinWidth && Height >= MinHeight)
+            {
+                svc.Settings.WindowWidth = Math.Round(Width);
+                svc.Settings.WindowHeight = Math.Round(Height);
+                svc.SaveSettings();
+            }
         };
     }
 

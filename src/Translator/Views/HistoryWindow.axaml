@@ -20,6 +20,12 @@
         <Style Selector="Grid.historyToolbar.linux:not(.left)">
             <Setter Property="Margin" Value="0,0,105,0" />
         </Style>
+        <Style Selector="Button.recent.active /template/ ContentPresenter#Face">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.filterSegment.active /template/ ContentPresenter#Face">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
     </Window.Styles>
     <Grid RowDefinitions="44,*">
         <Grid.ColumnDefinitions>
@@ -66,62 +72,86 @@
         <Border Grid.Row="1" Background="{DynamicResource SidebarBackgroundBrush}">
             <Grid RowDefinitions="52,*">
                 <Border Classes="segmentTrack" Margin="12,0">
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
-                        <Button Classes="plain segment" Classes.active="{Binding !FavoritesOnly}" Content="全部记录" Command="{Binding SetFilterAllCommand}" />
-                        <Button Grid.Column="1" Classes="plain segment" Classes.active="{Binding FavoritesOnly}" Content="收藏" Command="{Binding SetFilterFavoritesCommand}" />
-                    </Grid>
+                    <Panel x:Name="FilterSegmentHost">
+                        <Border x:Name="FilterSegmentPill" Height="23" CornerRadius="4"
+                                Background="{DynamicResource SegmentSelectedBrush}"
+                                BoxShadow="0 1 2 #14000000"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform X="0" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                            <Button x:Name="FilterBtnAll" Classes="plain segment filterSegment" Classes.active="{Binding !FavoritesOnly}" Content="全部记录" Command="{Binding SetFilterAllCommand}" />
+                            <Button x:Name="FilterBtnFav" Grid.Column="1" Classes="plain segment filterSegment" Classes.active="{Binding FavoritesOnly}" Content="收藏" Command="{Binding SetFilterFavoritesCommand}" />
+                        </Grid>
+                    </Panel>
                 </Border>
                 <ScrollViewer Grid.Row="1" Margin="8,0,8,8" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding Groups}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HistoryGroupViewModel">
-                                <StackPanel>
-                                    <TextBlock Classes="caption" Text="{Binding Title}" Margin="10,6,0,7" />
-                                    <ItemsControl ItemsSource="{Binding Items}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:HistoryItemViewModel">
-                                                <Button Classes="plain recent" Command="{Binding $parent[views:HistoryWindow].DataContext.SelectItemCommand}"
-                                                        CommandParameter="{Binding}" Margin="0,0,0,4">
-                                                    <Classes.active>
-                                                        <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                            <Binding Path="$parent[views:HistoryWindow].DataContext.SelectedItem" />
-                                                            <Binding />
-                                                        </MultiBinding>
-                                                    </Classes.active>
-                                                    <Button.IsVisible>
-                                                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                                                            <Binding Path="!$parent[views:HistoryWindow].DataContext.FavoritesOnly" />
-                                                            <Binding Path="IsFavorite" />
-                                                        </MultiBinding>
-                                                    </Button.IsVisible>
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
-                                                        <CheckBox IsVisible="{Binding $parent[views:HistoryWindow].DataContext.IsSelectionMode}"
-                                                                  IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
-                                                                  Padding="0" MinWidth="20" VerticalAlignment="Center" />
-                                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                                            <TextBlock Classes="heading ellipsis" Text="{Binding PreviewTitle}" />
-                                                            <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
-                                                        </StackPanel>
-                                                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                                                            <TextBlock Classes="caption" Text="{Binding TimeDisplay}" HorizontalAlignment="Right" />
-                                                            <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" HorizontalAlignment="Right" />
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Panel x:Name="HistoryListHost">
+                        <Border x:Name="HistorySelectionPill" Height="55" CornerRadius="6"
+                                Background="{DynamicResource SelectionBrush}"
+                                VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                Opacity="0" IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform Y="0" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <ItemsControl x:Name="HistoryGroupsControl" ItemsSource="{Binding Groups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryGroupViewModel">
+                                    <StackPanel>
+                                        <TextBlock Classes="caption" Text="{Binding Title}" Margin="10,6,0,7" />
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                                    <Button Classes="plain recent" Command="{Binding $parent[views:HistoryWindow].DataContext.SelectItemCommand}"
+                                                            CommandParameter="{Binding}" Margin="0,0,0,4">
+                                                        <Classes.active>
+                                                            <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                <Binding Path="$parent[views:HistoryWindow].DataContext.SelectedItem" />
+                                                                <Binding />
+                                                            </MultiBinding>
+                                                        </Classes.active>
+                                                        <Button.IsVisible>
+                                                            <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                                <Binding Path="!$parent[views:HistoryWindow].DataContext.FavoritesOnly" />
+                                                                <Binding Path="IsFavorite" />
+                                                            </MultiBinding>
+                                                        </Button.IsVisible>
+                                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                                            <CheckBox IsVisible="{Binding $parent[views:HistoryWindow].DataContext.IsSelectionMode}"
+                                                                      IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
+                                                                      Padding="0" MinWidth="20" VerticalAlignment="Center" />
+                                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                                <TextBlock Classes="heading ellipsis" Text="{Binding PreviewTitle}" />
+                                                                <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                                                                <TextBlock Classes="caption" Text="{Binding TimeDisplay}" HorizontalAlignment="Right" />
+                                                                <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" HorizontalAlignment="Right" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
                 </ScrollViewer>
             </Grid>
         </Border>
 
         <GridSplitter Grid.Row="1" Grid.Column="1" Classes="splitCol" />
 
-        <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,*,50" IsVisible="{Binding HasSelectedItem}">
+        <Grid x:Name="DetailHost" Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,*,50" IsVisible="{Binding HasSelectedItem}">
+            <Grid.RenderTransform>
+                <TranslateTransform Y="0" />
+            </Grid.RenderTransform>
             <Grid ColumnDefinitions="*,Auto" Margin="27,19,27,14">
                 <StackPanel Spacing="6" IsVisible="{Binding ShowSentenceDetail}">
                     <TextBlock Classes="heading" FontSize="17" Text="{Binding SelectedItem?.LanguagePairDisplay}" />

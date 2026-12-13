@@ -120,8 +120,8 @@
                     <TextBox Classes="input search" Text="{Binding SidebarSearchText}" PlaceholderText="搜索记录" AutomationProperties.Name="搜索记录" Height="28" />
                     <Path Classes="glyph searchIcon" Data="{StaticResource IconSearch}" HorizontalAlignment="Left" Margin="9,0,0,0" />
                 </Grid>
-                <ScrollViewer Grid.Row="3" Margin="8,0" HorizontalScrollBarVisibility="Disabled">
-                    <Panel x:Name="RecentListHost">
+                <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
+                    <Panel x:Name="RecentListHost" Margin="8,0">
                         <Border x:Name="SidebarSelectionPill" Height="55" CornerRadius="6"
                                 Background="{DynamicResource SelectionBrush}"
                                 VerticalAlignment="Top" HorizontalAlignment="Stretch"

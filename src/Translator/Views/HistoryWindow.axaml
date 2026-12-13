@@ -88,8 +88,8 @@
                         </Grid>
                     </Panel>
                 </Border>
-                <ScrollViewer Grid.Row="1" Margin="8,0,8,8" HorizontalScrollBarVisibility="Disabled">
-                    <Panel x:Name="HistoryListHost">
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                    <Panel x:Name="HistoryListHost" Margin="8,0,8,8">
                         <Border x:Name="HistorySelectionPill" Height="55" CornerRadius="6"
                                 Background="{DynamicResource SelectionBrush}"
                                 VerticalAlignment="Top" HorizontalAlignment="Stretch"

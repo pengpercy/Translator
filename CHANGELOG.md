@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- Align the left sidebar scrollbar flush against the vertical divider in both the main window and history window.
+
 ## 0.1.4
 
 - Display extracted source text with a quick copy button inside the screenshot translation popup.

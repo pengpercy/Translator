@@ -77,6 +77,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public bool HasResult => !string.IsNullOrWhiteSpace(TranslatedText) || WordEntry is not null;
     public bool ShowWordResult => IsWordMode && WordEntry is not null;
     public bool ShowTextResult => !ShowWordResult && !string.IsNullOrWhiteSpace(TranslatedText);
+    public bool ShowTranslatingPlaceholder => IsTranslating && !HasResult;
     public string ResultSectionHeader => SelectedMode switch
     {
         TranslateMode.Translate => "译文",
@@ -324,6 +325,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnIsTranslatingChanged(bool value)
     {
+        OnPropertyChanged(nameof(ShowTranslatingPlaceholder));
         TranslateCommand.NotifyCanExecuteChanged();
     }
 
@@ -379,6 +381,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasResult));
         OnPropertyChanged(nameof(ShowWordResult));
         OnPropertyChanged(nameof(ShowTextResult));
+        OnPropertyChanged(nameof(ShowTranslatingPlaceholder));
     }
 
     partial void OnIsWordModeChanged(bool value)

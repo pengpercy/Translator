@@ -490,4 +490,55 @@
         <Setter Property="Width" Value="12" />
         <Setter Property="Height" Value="12" />
     </Style>
+    <Style Selector="Ellipse.pulseDot">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Opacity" Value="0.3" />
+    </Style>
+    <Style Selector="Window:not(.reducedMotion) Ellipse.pulseDot.d1">
+        <Style.Animations>
+            <Animation Duration="0:0:1.05" IterationCount="INFINITE">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="30%"><Setter Property="Opacity" Value="1.0" /></KeyFrame>
+                <KeyFrame Cue="65%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.reducedMotion) Ellipse.pulseDot.d2">
+        <Style.Animations>
+            <Animation Duration="0:0:1.05" Delay="0:0:0.18" IterationCount="INFINITE">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="30%"><Setter Property="Opacity" Value="1.0" /></KeyFrame>
+                <KeyFrame Cue="65%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Window:not(.reducedMotion) Ellipse.pulseDot.d3">
+        <Style.Animations>
+            <Animation Duration="0:0:1.05" Delay="0:0:0.36" IterationCount="INFINITE">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="30%"><Setter Property="Opacity" Value="1.0" /></KeyFrame>
+                <KeyFrame Cue="65%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+    <Style Selector="Border.skeletonBar">
+        <Setter Property="Height" Value="12" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Window:not(.reducedMotion) Border.skeletonBar">
+        <Style.Animations>
+            <Animation Duration="0:0:1.3" IterationCount="INFINITE">
+                <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0.38" /></KeyFrame>
+                <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.92" /></KeyFrame>
+                <KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.38" /></KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
 </Styles>

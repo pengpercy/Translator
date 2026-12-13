@@ -166,7 +166,7 @@
                                 <ProgressBar Classes="audio" Width="114" Maximum="1" Value="{Binding AudioProgress, Mode=OneWay}" />
                             </StackPanel>
                             <Button Classes="plain icon" IsVisible="{Binding !IsSpeakingSource}" Command="{Binding SpeakSourceCommand}" ToolTip.Tip="朗读原文" AutomationProperties.Name="朗读原文">
-                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                             </Button>
                             <Button Classes="plain icon stopAudio" IsVisible="{Binding IsSpeakingSource}" Command="{Binding StopAudioCommand}" ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
                                 <Path Classes="glyph" Data="{StaticResource IconStop}" />
@@ -188,7 +188,7 @@
                             <ProgressBar Classes="audio" Width="114" Maximum="1" Value="{Binding AudioProgress, Mode=OneWay}" />
                         </StackPanel>
                         <Button Classes="plain icon" IsVisible="{Binding !IsSpeakingTarget}" Command="{Binding SpeakTargetCommand}" ToolTip.Tip="朗读译文" AutomationProperties.Name="朗读译文">
-                            <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                            <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                         </Button>
                         <Button Classes="plain icon stopAudio" IsVisible="{Binding IsSpeakingTarget}" Command="{Binding StopAudioCommand}" ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
                             <Path Classes="glyph" Data="{StaticResource IconStop}" />
@@ -211,7 +211,7 @@
                             <TextBlock Classes="muted" Text="{Binding SelectedItem?.WordEntry?.Phonetic}" FontSize="15" VerticalAlignment="Center" />
                             <Button Classes="plain icon accent" Command="{Binding SpeakSourceCommand}" IsVisible="{Binding !IsSpeakingSource}"
                                     ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
-                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                             </Button>
                             <Button Classes="plain icon accent" Command="{Binding StopAudioCommand}" IsVisible="{Binding IsSpeakingSource}"
                                     ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
@@ -256,7 +256,7 @@
                                     </StackPanel>
                                     <Button Grid.Column="2" Classes="plain icon" Command="{Binding $parent[views:HistoryWindow].DataContext.SpeakExampleCommand}"
                                             CommandParameter="{Binding Sentence}" ToolTip.Tip="朗读例句" AutomationProperties.Name="朗读例句">
-                                        <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                        <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                                     </Button>
                                 </Grid>
                             </DataTemplate>
@@ -270,7 +270,7 @@
                     <Grid ColumnDefinitions="Auto,*" Margin="-7,10,0,0">
                         <Button Classes="plain link accent" Command="{Binding SpeakTargetCommand}" IsVisible="{Binding !IsSpeakingTarget}">
                             <StackPanel Orientation="Horizontal" Spacing="10">
-                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                                 <TextBlock Text="朗读中文释义" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>

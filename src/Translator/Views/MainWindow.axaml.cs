@@ -1,9 +1,16 @@
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Translator.Core.Models;
+using Translator.Helpers;
 using Translator.ViewModels;
 
 namespace Translator.Views;
@@ -12,9 +19,12 @@ public partial class MainWindow : Window
 {
     private SettingsWindow? _settingsWindow;
     private HistoryWindow? _historyWindow;
+    private MainWindowViewModel? _observedVm;
     private bool _isResizingSidebar;
     private double _sidebarResizeStartX;
     private double _sidebarResizeStartWidth;
+    private bool _modePillInitialized;
+    private bool _sidebarPillInitialized;
 
     public MainWindow()
     {
@@ -24,9 +34,13 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) =>
         {
             KeyBindings.Clear();
-            if (DataContext is not MainWindowViewModel viewModel)
+            if (_observedVm is not null)
+                _observedVm.PropertyChanged -= OnVmPropertyChanged;
+            _observedVm = DataContext as MainWindowViewModel;
+            if (_observedVm is not { } viewModel)
                 return;
 
+            viewModel.PropertyChanged += OnVmPropertyChanged;
             viewModel.OpenSettingsRequested ??= OpenSettings;
             viewModel.OpenHistoryRequested ??= OpenHistory;
             viewModel.ShowPopupRequested ??= ShowLivePopup;
@@ -34,7 +48,147 @@ public partial class MainWindow : Window
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.Enter, modifier), Command = viewModel.TranslateCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.OemComma, modifier), Command = viewModel.OpenSettingsCommand });
             KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, KeyModifiers.Control | KeyModifiers.Alt), Command = viewModel.CaptureScreenshotTranslateCommand });
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                UpdateModeSegmentPill(animate: false);
+                UpdateSidebarSelectionPill(animate: false);
+            }, DispatcherPriority.Loaded);
         };
+
+        Opened += (_, _) =>
+        {
+            UpdateModeSegmentPill(animate: false);
+            UpdateSidebarSelectionPill(animate: false);
+        };
+    }
+
+    private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedMode))
+        {
+            UpdateModeSegmentPill(animate: !MotionPreferences.PreferReducedMotion);
+        }
+        else if (e.PropertyName == nameof(MainWindowViewModel.SelectedHistoryItem))
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                UpdateSidebarSelectionPill(animate: !MotionPreferences.PreferReducedMotion);
+                PlayWorkspaceSlideIn();
+            }, DispatcherPriority.Loaded);
+        }
+    }
+
+    private void UpdateModeSegmentPill(bool animate)
+    {
+        if (_observedVm is null) return;
+        Button target = _observedVm.SelectedMode switch
+        {
+            TranslateMode.Polishing => ModeBtnPolishing,
+            TranslateMode.Summarize => ModeBtnSummarize,
+            TranslateMode.Analyze => ModeBtnAnalyze,
+            TranslateMode.ExplainCode => ModeBtnExplainCode,
+            _ => ModeBtnTranslate
+        };
+
+        if (target.Bounds.Width <= 0)
+            return;
+
+        var offset = target.TranslatePoint(new Point(0, 0), ModeSegmentHost);
+        if (offset is null)
+            return;
+
+        if (!animate || !_modePillInitialized)
+        {
+            ModeSegmentPill.Transitions = null;
+            if (ModeSegmentPill.RenderTransform is TranslateTransform t0)
+                t0.Transitions = null;
+        }
+        else
+        {
+            var easing = new CubicEaseOut();
+            ModeSegmentPill.Transitions = [new DoubleTransition { Property = WidthProperty, Duration = TimeSpan.FromMilliseconds(185), Easing = easing }];
+            if (ModeSegmentPill.RenderTransform is TranslateTransform t1)
+                t1.Transitions = [new DoubleTransition { Property = TranslateTransform.XProperty, Duration = TimeSpan.FromMilliseconds(185), Easing = easing }];
+        }
+
+        ModeSegmentPill.Width = target.Bounds.Width;
+        if (ModeSegmentPill.RenderTransform is TranslateTransform transform)
+            transform.X = offset.Value.X;
+
+        _modePillInitialized = true;
+    }
+
+    private void UpdateSidebarSelectionPill(bool animate)
+    {
+        if (_observedVm?.SelectedHistoryItem is not { } selected)
+        {
+            SidebarSelectionPill.Opacity = 0;
+            return;
+        }
+
+        Button? target = null;
+        foreach (var btn in RecentGroupsControl.GetVisualDescendants().OfType<Button>())
+        {
+            if (btn.Classes.Contains("recent") && ReferenceEquals(btn.DataContext, selected))
+            {
+                target = btn;
+                break;
+            }
+        }
+
+        if (target is null)
+        {
+            SidebarSelectionPill.Opacity = 0;
+            return;
+        }
+
+        var offset = target.TranslatePoint(new Point(0, 0), RecentListHost);
+        if (offset is null)
+            return;
+
+        if (!animate || !_sidebarPillInitialized)
+        {
+            SidebarSelectionPill.Transitions = null;
+            if (SidebarSelectionPill.RenderTransform is TranslateTransform t0)
+                t0.Transitions = null;
+        }
+        else
+        {
+            var easing = new CubicEaseOut();
+            SidebarSelectionPill.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(140) }];
+            if (SidebarSelectionPill.RenderTransform is TranslateTransform t1)
+                t1.Transitions = [new DoubleTransition { Property = TranslateTransform.YProperty, Duration = TimeSpan.FromMilliseconds(185), Easing = easing }];
+        }
+
+        if (SidebarSelectionPill.RenderTransform is TranslateTransform transform)
+            transform.Y = offset.Value.Y;
+        SidebarSelectionPill.Height = target.Bounds.Height > 0 ? target.Bounds.Height : 55;
+        SidebarSelectionPill.Opacity = 1;
+        _sidebarPillInitialized = true;
+    }
+
+    private void PlayWorkspaceSlideIn()
+    {
+        if (MotionPreferences.PreferReducedMotion)
+            return;
+
+        if (WorkspaceHost.RenderTransform is not TranslateTransform transform)
+            return;
+
+        transform.Transitions = null;
+        WorkspaceHost.Transitions = null;
+        transform.Y = 8;
+        WorkspaceHost.Opacity = 0.45;
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            var easing = new CubicEaseOut();
+            transform.Transitions = [new DoubleTransition { Property = TranslateTransform.YProperty, Duration = TimeSpan.FromMilliseconds(185), Easing = easing }];
+            WorkspaceHost.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = TimeSpan.FromMilliseconds(160) }];
+            transform.Y = 0;
+            WorkspaceHost.Opacity = 1;
+        }, DispatcherPriority.Render);
     }
 
     private void ShowLivePopup(PopupWindowViewModel popupVm)

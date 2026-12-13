@@ -39,7 +39,7 @@
                             <TextBlock Text="{Binding WordText}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
                             <TextBlock Classes="muted" Text="{Binding Phonetic}" VerticalAlignment="Center" />
                             <Button Classes="plain icon accent" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
-                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                             </Button>
                         </StackPanel>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
@@ -60,7 +60,7 @@
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="1">
                         <Button Classes="plain icon" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读" AutomationProperties.Name="朗读">
-                            <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                            <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                         </Button>
                         <Button Classes="plain icon" Command="{Binding CopyCommand}" ToolTip.Tip="复制" AutomationProperties.Name="复制">
                             <Path Classes="glyph" Data="{StaticResource IconCopy}" />

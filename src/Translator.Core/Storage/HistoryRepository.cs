@@ -50,13 +50,82 @@ public sealed class HistoryRepository
             );
             CREATE INDEX IF NOT EXISTS idx_translations_created ON translations(created_at_utc DESC);
             CREATE INDEX IF NOT EXISTS idx_translations_favorite ON translations(is_favorite, created_at_utc DESC);
+            CREATE INDEX IF NOT EXISTS idx_translations_dedupe ON translations(source_text, target_lang_code, mode);
+            -- Deduplicate any pre-existing records (keep latest id, preserve favorite if any duplicate was favorited)
+            UPDATE translations
+            SET is_favorite = 1
+            WHERE id IN (
+                SELECT MAX(id) FROM translations GROUP BY source_text, target_lang_code, mode
+                HAVING MAX(is_favorite) = 1
+            );
+            DELETE FROM translations
+            WHERE id NOT IN (
+                SELECT MAX(id) FROM translations GROUP BY source_text, target_lang_code, mode
+            );
             """;
         cmd.ExecuteNonQuery();
     }
 
     public async Task<long> AddAsync(TranslationRecord record, CancellationToken ct = default)
     {
+        var normalizedSource = record.SourceText.Trim();
+        record.SourceText = normalizedSource;
+
         await using var conn = OpenConnection();
+
+        // Check for existing duplicate (same source text, target language, and mode)
+        await using (var findCmd = conn.CreateCommand())
+        {
+            findCmd.CommandText = """
+                SELECT id, is_favorite FROM translations
+                WHERE source_text = $source_text AND target_lang_code = $target_lang_code AND mode = $mode
+                ORDER BY id DESC LIMIT 1;
+                """;
+            findCmd.Parameters.AddWithValue("$source_text", normalizedSource);
+            findCmd.Parameters.AddWithValue("$target_lang_code", record.TargetLangCode);
+            findCmd.Parameters.AddWithValue("$mode", (int)record.Mode);
+
+            await using var reader = await findCmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            if (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                var existingId = reader.GetInt64(0);
+                var existingFav = reader.GetInt32(1) != 0;
+                await reader.DisposeAsync().ConfigureAwait(false);
+
+                await using var updateCmd = conn.CreateCommand();
+                updateCmd.CommandText = """
+                    UPDATE translations
+                    SET translated_text = $translated_text,
+                        source_lang_code = $source_lang_code,
+                        detected_lang_code = $detected_lang_code,
+                        is_word_mode = $is_word_mode,
+                        word_summary = $word_summary,
+                        model_name = $model_name,
+                        provider_name = $provider_name,
+                        is_favorite = $is_favorite,
+                        created_at_utc = $created_at_utc,
+                        updated_at_utc = $updated_at_utc
+                    WHERE id = $id;
+                    """;
+                updateCmd.Parameters.AddWithValue("$translated_text", record.TranslatedText);
+                updateCmd.Parameters.AddWithValue("$source_lang_code", record.SourceLangCode);
+                updateCmd.Parameters.AddWithValue("$detected_lang_code", record.DetectedLangCode);
+                updateCmd.Parameters.AddWithValue("$is_word_mode", record.IsWordMode ? 1 : 0);
+                updateCmd.Parameters.AddWithValue("$word_summary", record.WordSummary);
+                updateCmd.Parameters.AddWithValue("$model_name", record.ModelName);
+                updateCmd.Parameters.AddWithValue("$provider_name", record.ProviderName);
+                updateCmd.Parameters.AddWithValue("$is_favorite", (existingFav || record.IsFavorite) ? 1 : 0);
+                updateCmd.Parameters.AddWithValue("$created_at_utc", record.CreatedAtUtc.ToString("O"));
+                updateCmd.Parameters.AddWithValue("$updated_at_utc", record.UpdatedAtUtc.ToString("O"));
+                updateCmd.Parameters.AddWithValue("$id", existingId);
+                await updateCmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+
+                record.Id = existingId;
+                record.IsFavorite = existingFav || record.IsFavorite;
+                return existingId;
+            }
+        }
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             INSERT INTO translations (

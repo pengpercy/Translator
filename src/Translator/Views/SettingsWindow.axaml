@@ -17,35 +17,48 @@
             </StackPanel>
         </Border>
         <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-            <StackPanel Orientation="Horizontal" Spacing="5" Margin="11,0,11,2">
-                <Button Classes="plain preference" Classes.active="{Binding IsGeneralTab}" Command="{Binding SelectTabCommand}" CommandParameter="0">
-                    <StackPanel Spacing="4">
-                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconGear}" HorizontalAlignment="Center" />
-                        <TextBlock Text="通用" FontSize="12" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="plain preference" Classes.active="{Binding IsServiceTab}" Command="{Binding SelectTabCommand}" CommandParameter="1">
-                    <StackPanel Spacing="4">
-                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconService}" HorizontalAlignment="Center" />
-                        <TextBlock Text="翻译服务" FontSize="12" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="plain preference" Classes.active="{Binding IsHistoryTab}" Command="{Binding SelectTabCommand}" CommandParameter="2">
-                    <StackPanel Spacing="4">
-                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconHistory}" HorizontalAlignment="Center" />
-                        <TextBlock Text="历史记录" FontSize="12" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-                <Button Classes="plain preference" Classes.active="{Binding IsShortcutsTab}" Command="{Binding SelectTabCommand}" CommandParameter="3">
-                    <StackPanel Spacing="4">
-                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconKeyboard}" HorizontalAlignment="Center" />
-                        <TextBlock Text="快捷键" FontSize="12" HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Button>
-            </StackPanel>
+            <Panel Margin="11,0,11,2">
+                <Border x:Name="SettingsTabPill" Width="68" Height="46" CornerRadius="6"
+                        Background="{DynamicResource HoverBrush}"
+                        HorizontalAlignment="Left" VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                    <Border.RenderTransform>
+                        <TranslateTransform X="0" />
+                    </Border.RenderTransform>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Button Classes="plain preference" Classes.active="{Binding IsGeneralTab}" Command="{Binding SelectTabCommand}" CommandParameter="0">
+                        <StackPanel Spacing="4">
+                            <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconGear}" HorizontalAlignment="Center" />
+                            <TextBlock Text="通用" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="plain preference" Classes.active="{Binding IsServiceTab}" Command="{Binding SelectTabCommand}" CommandParameter="1">
+                        <StackPanel Spacing="4">
+                            <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconService}" HorizontalAlignment="Center" />
+                            <TextBlock Text="翻译服务" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="plain preference" Classes.active="{Binding IsHistoryTab}" Command="{Binding SelectTabCommand}" CommandParameter="2">
+                        <StackPanel Spacing="4">
+                            <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconHistory}" HorizontalAlignment="Center" />
+                            <TextBlock Text="历史记录" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="plain preference" Classes.active="{Binding IsShortcutsTab}" Command="{Binding SelectTabCommand}" CommandParameter="3">
+                        <StackPanel Spacing="4">
+                            <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconKeyboard}" HorizontalAlignment="Center" />
+                            <TextBlock Text="快捷键" FontSize="12" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Panel>
         </Border>
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Padding="28,20,28,22">
             <Panel x:Name="TabContentHost">
+                <Panel.RenderTransform>
+                    <TranslateTransform X="0" />
+                </Panel.RenderTransform>
                 <StackPanel IsVisible="{Binding IsGeneralTab}" Spacing="18">
                     <StackPanel Spacing="7">
                         <TextBlock Classes="heading" Text="语言" />

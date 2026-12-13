@@ -45,6 +45,9 @@
             <Setter Property="HorizontalAlignment" Value="Right" />
             <Setter Property="Margin" Value="0,0,12,0" />
         </Style>
+        <Style Selector="Button.recent.active /template/ ContentPresenter#Face">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
     </Window.Styles>
     <Grid ColumnDefinitions="Auto,*">
         <Border x:Name="SidebarHost" Classes="sidebar" Classes.open="{Binding IsSidebarOpen}"
@@ -74,38 +77,48 @@
                     <Path Classes="glyph searchIcon" Data="{StaticResource IconSearch}" HorizontalAlignment="Left" Margin="9,0,0,0" />
                 </Grid>
                 <ScrollViewer Grid.Row="3" Margin="8,0" HorizontalScrollBarVisibility="Disabled">
-                    <ItemsControl ItemsSource="{Binding RecentGroups}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HistoryGroupViewModel">
-                                <StackPanel>
-                                    <TextBlock Classes="caption" Text="{Binding Title}" Margin="10,10,0,5" />
-                                    <ItemsControl ItemsSource="{Binding Items}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:HistoryItemViewModel">
-                                                <Button Classes="plain recent" Margin="0,0,0,4" CommandParameter="{Binding}"
-                                                        Command="{Binding $parent[views:MainWindow].DataContext.SelectHistoryItemCommand}">
-                                                    <Classes.active>
-                                                        <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                            <Binding Path="$parent[views:MainWindow].DataContext.SelectedHistoryItem" />
-                                                            <Binding />
-                                                        </MultiBinding>
-                                                    </Classes.active>
-                                                    <Grid ColumnDefinitions="*,19" ColumnSpacing="6">
-                                                        <StackPanel Spacing="4" VerticalAlignment="Center">
-                                                            <TextBlock Classes="ellipsis heading" Text="{Binding PreviewTitle}" />
-                                                            <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
-                                                        </StackPanel>
-                                                        <Path Grid.Column="1" Classes="glyph favorite" Data="{StaticResource IconStarFilled}"
-                                                              IsVisible="{Binding IsFavorite}" VerticalAlignment="Top" Margin="0,4,0,0" />
-                                                    </Grid>
-                                                </Button>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Panel x:Name="RecentListHost">
+                        <Border x:Name="SidebarSelectionPill" Height="55" CornerRadius="6"
+                                Background="{DynamicResource SelectionBrush}"
+                                VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                                Opacity="0" IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform Y="0" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <ItemsControl x:Name="RecentGroupsControl" ItemsSource="{Binding RecentGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryGroupViewModel">
+                                    <StackPanel>
+                                        <TextBlock Classes="caption" Text="{Binding Title}" Margin="10,10,0,5" />
+                                        <ItemsControl ItemsSource="{Binding Items}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                                    <Button Classes="plain recent" Margin="0,0,0,4" CommandParameter="{Binding}"
+                                                            Command="{Binding $parent[views:MainWindow].DataContext.SelectHistoryItemCommand}">
+                                                        <Classes.active>
+                                                            <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                <Binding Path="$parent[views:MainWindow].DataContext.SelectedHistoryItem" />
+                                                                <Binding />
+                                                            </MultiBinding>
+                                                        </Classes.active>
+                                                        <Grid ColumnDefinitions="*,19" ColumnSpacing="6">
+                                                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                                                <TextBlock Classes="ellipsis heading" Text="{Binding PreviewTitle}" />
+                                                                <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
+                                                            </StackPanel>
+                                                            <Path Grid.Column="1" Classes="glyph favorite" Data="{StaticResource IconStarFilled}"
+                                                                  IsVisible="{Binding IsFavorite}" VerticalAlignment="Top" Margin="0,4,0,0" />
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
                 </ScrollViewer>
                 <Grid Grid.Row="4" Margin="8,0">
                     <Border Classes="hairline" Margin="8,0" VerticalAlignment="Top" />
@@ -147,13 +160,24 @@
                     <TextBlock Classes="heading" Text="Translator" FontSize="14" VerticalAlignment="Center" IsHitTestVisible="False" />
                 </StackPanel>
                 <Border Grid.Column="1" Classes="segmentTrack" HorizontalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Button Classes="plain segment modeSegment" Classes.active="{Binding IsTranslateMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Translate" Content="翻译" />
-                        <Button Classes="plain segment modeSegment" Classes.active="{Binding IsPolishingMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Polishing" Content="润色" />
-                        <Button Classes="plain segment modeSegment" Classes.active="{Binding IsSummarizeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Summarize" Content="总结" />
-                        <Button Classes="plain segment modeSegment" Classes.active="{Binding IsAnalyzeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Analyze" Content="分析" />
-                        <Button Classes="plain segment modeSegment" Classes.active="{Binding IsExplainCodeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="ExplainCode" Content="解释代码" />
-                    </StackPanel>
+                    <Panel x:Name="ModeSegmentHost">
+                        <Border x:Name="ModeSegmentPill" Height="23" CornerRadius="4"
+                                Background="{DynamicResource SegmentSelectedBrush}"
+                                BoxShadow="0 1 2 #14000000"
+                                HorizontalAlignment="Left" VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                            <Border.RenderTransform>
+                                <TranslateTransform X="0" />
+                            </Border.RenderTransform>
+                        </Border>
+                        <StackPanel x:Name="ModeSegmentButtons" Orientation="Horizontal" Spacing="2">
+                            <Button x:Name="ModeBtnTranslate" Classes="plain segment modeSegment" Classes.active="{Binding IsTranslateMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Translate" Content="翻译" />
+                            <Button x:Name="ModeBtnPolishing" Classes="plain segment modeSegment" Classes.active="{Binding IsPolishingMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Polishing" Content="润色" />
+                            <Button x:Name="ModeBtnSummarize" Classes="plain segment modeSegment" Classes.active="{Binding IsSummarizeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Summarize" Content="总结" />
+                            <Button x:Name="ModeBtnAnalyze" Classes="plain segment modeSegment" Classes.active="{Binding IsAnalyzeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="Analyze" Content="分析" />
+                            <Button x:Name="ModeBtnExplainCode" Classes="plain segment modeSegment" Classes.active="{Binding IsExplainCodeMode}" Command="{Binding SelectModeByNameCommand}" CommandParameter="ExplainCode" Content="解释代码" />
+                        </StackPanel>
+                    </Panel>
                 </Border>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,12,0">
                     <Button Classes="plain icon" Classes.active="{Binding IsAlwaysOnTop}" Command="{Binding ToggleAlwaysOnTopCommand}"
@@ -166,7 +190,10 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="1">
+            <Grid x:Name="WorkspaceHost" Grid.Row="1">
+                <Grid.RenderTransform>
+                    <TranslateTransform Y="0" />
+                </Grid.RenderTransform>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="{Binding ShowWordResult, Converter={x:Static conv:ViewConverters.InputPaneHeight}}" MinHeight="120" />
                     <RowDefinition Height="1" />
@@ -211,7 +238,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="8" Margin="-5,0,0,0">
                             <Button Classes="plain icon" Classes.active="{Binding IsSpeakingSource}" Command="{Binding SpeakSourceCommand}"
                                     ToolTip.Tip="朗读原文" AutomationProperties.Name="朗读原文">
-                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                             </Button>
                             <Button Classes="plain icon" Command="{Binding CopySourceCommand}" ToolTip.Tip="复制原文" AutomationProperties.Name="复制原文">
                                 <Path Classes="glyph" Data="{StaticResource IconCopy}" />
@@ -267,7 +294,7 @@
                             <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="-5,0,0,0">
                                 <Button Classes="plain icon" Classes.active="{Binding IsSpeakingTarget}" Command="{Binding SpeakTargetCommand}"
                                         ToolTip.Tip="朗读译文" AutomationProperties.Name="朗读译文">
-                                    <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                    <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                                 </Button>
                                 <Button Classes="plain icon" Command="{Binding CopyTargetCommand}" ToolTip.Tip="复制译文" AutomationProperties.Name="复制译文">
                                     <Path Classes="glyph" Data="{StaticResource IconCopy}" />
@@ -291,7 +318,7 @@
                                         <TextBlock Classes="muted" Text="{Binding WordEntry?.LanguageLabel}" VerticalAlignment="Center" />
                                         <TextBlock Classes="muted" Text="{Binding WordEntry?.Phonetic}" FontSize="15" VerticalAlignment="Center" />
                                         <Button Classes="plain icon accent" Command="{Binding SpeakSourceCommand}" ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
-                                            <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                            <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                                         </Button>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5">
@@ -329,7 +356,7 @@
                                                 </StackPanel>
                                                 <Button Grid.Column="2" Classes="plain icon" Command="{Binding $parent[views:MainWindow].DataContext.SpeakExampleCommand}"
                                                         CommandParameter="{Binding Sentence}" ToolTip.Tip="朗读例句" AutomationProperties.Name="朗读例句">
-                                                    <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                                    <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
                                                 </Button>
                                             </Grid>
                                         </DataTemplate>

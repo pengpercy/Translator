@@ -66,6 +66,38 @@ public class HistoryRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task AddAsync_DeduplicatesMatchingSourceTargetAndMode_PreservingFavorite()
+    {
+        var firstId = await _repo.AddAsync(new TranslationRecord
+        {
+            SourceText = "explore",
+            TranslatedText = "旧译文",
+            SourceLangCode = "auto",
+            TargetLangCode = "zh-Hans",
+            DetectedLangCode = "en",
+            Mode = TranslateMode.Translate,
+            IsFavorite = true
+        });
+
+        var secondId = await _repo.AddAsync(new TranslationRecord
+        {
+            SourceText = " explore ",
+            TranslatedText = "新译文",
+            SourceLangCode = "auto",
+            TargetLangCode = "zh-Hans",
+            DetectedLangCode = "en",
+            Mode = TranslateMode.Translate,
+            IsFavorite = false
+        });
+
+        Assert.Equal(firstId, secondId);
+        var all = await _repo.QueryAsync();
+        Assert.Single(all);
+        Assert.Equal("新译文", all[0].TranslatedText);
+        Assert.True(all[0].IsFavorite);
+    }
+
+    [Fact]
     public void SettingsStore_SavesAndLoadsWithSourceGenJson()
     {
         var store = new SettingsStore(_tempDir);

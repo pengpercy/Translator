@@ -48,6 +48,16 @@ public partial class App : Application
                 MacMenuLocalization.SetMacDockIcon();
                 if (NativeMenu.GetMenu(this) is { } appMenu)
                     MacMenuLocalization.AttachAppMenu(appMenu, isChinese: true);
+                if (TrayIcon.GetIcons(this)?.FirstOrDefault() is { } trayIcon)
+                {
+                    var uri = new Uri("avares://Translator/Assets/Branding/tray_icon_macos.png");
+                    if (Avalonia.Platform.AssetLoader.Exists(uri))
+                    {
+                        using var s = Avalonia.Platform.AssetLoader.Open(uri);
+                        trayIcon.Icon = new WindowIcon(s);
+                        MacOSProperties.SetIsTemplateIcon(trayIcon, true);
+                    }
+                }
             }
 
             var mainWindow = new MainWindow

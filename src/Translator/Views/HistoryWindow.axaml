@@ -106,34 +106,51 @@
                                         <ItemsControl ItemsSource="{Binding Items}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:HistoryItemViewModel">
-                                                    <Button Classes="plain recent" Command="{Binding $parent[views:HistoryWindow].DataContext.SelectItemCommand}"
-                                                            CommandParameter="{Binding}" Margin="0,0,0,4">
+                                                    <Grid Classes="recentRowHost" Margin="0,0,0,4">
                                                         <Classes.active>
                                                             <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
                                                                 <Binding Path="$parent[views:HistoryWindow].DataContext.SelectedItem" />
                                                                 <Binding />
                                                             </MultiBinding>
                                                         </Classes.active>
-                                                        <Button.IsVisible>
+                                                        <Grid.IsVisible>
                                                             <MultiBinding Converter="{x:Static BoolConverters.Or}">
                                                                 <Binding Path="!$parent[views:HistoryWindow].DataContext.FavoritesOnly" />
                                                                 <Binding Path="IsFavorite" />
                                                             </MultiBinding>
-                                                        </Button.IsVisible>
-                                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
-                                                            <CheckBox IsVisible="{Binding $parent[views:HistoryWindow].DataContext.IsSelectionMode}"
-                                                                      IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
-                                                                      Padding="0" MinWidth="20" VerticalAlignment="Center" />
-                                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                                                <TextBlock Classes="heading ellipsis" Text="{Binding PreviewTitle}" />
-                                                                <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
-                                                            </StackPanel>
-                                                            <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
-                                                                <TextBlock Classes="caption" Text="{Binding TimeDisplay}" HorizontalAlignment="Right" />
-                                                                <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" HorizontalAlignment="Right" />
-                                                            </StackPanel>
-                                                        </Grid>
-                                                    </Button>
+                                                        </Grid.IsVisible>
+                                                        <Button Classes="plain recent" Command="{Binding $parent[views:HistoryWindow].DataContext.SelectItemCommand}"
+                                                                CommandParameter="{Binding}">
+                                                            <Classes.active>
+                                                                <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                    <Binding Path="$parent[views:HistoryWindow].DataContext.SelectedItem" />
+                                                                    <Binding />
+                                                                </MultiBinding>
+                                                            </Classes.active>
+                                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                                                <CheckBox IsVisible="{Binding $parent[views:HistoryWindow].DataContext.IsSelectionMode}"
+                                                                          IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
+                                                                          Padding="0" MinWidth="20" VerticalAlignment="Center" />
+                                                                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                                    <TextBlock Classes="heading ellipsis" Text="{Binding PreviewTitle}" />
+                                                                    <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
+                                                                </StackPanel>
+                                                                <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center" MinWidth="34">
+                                                                    <TextBlock Classes="caption" Text="{Binding TimeDisplay}" HorizontalAlignment="Right" />
+                                                                    <Border Height="16" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Button>
+                                                        <Button Classes="plain rowStar" Classes.favorited="{Binding IsFavorite}"
+                                                                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,6"
+                                                                Command="{Binding $parent[views:HistoryWindow].DataContext.ToggleItemFavoriteCommand}"
+                                                                CommandParameter="{Binding}" ToolTip.Tip="收藏/取消收藏" AutomationProperties.Name="收藏/取消收藏">
+                                                            <Panel>
+                                                                <Path Classes="glyph" Width="14" Height="14" Data="{StaticResource IconStar}" IsVisible="{Binding !IsFavorite}" />
+                                                                <Path Classes="glyph favorite" Width="14" Height="14" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" />
+                                                            </Panel>
+                                                        </Button>
+                                                    </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

@@ -266,8 +266,25 @@
     <Style Selector="Button.recent.active TextBlock.caption">
         <Setter Property="Foreground" Value="{DynamicResource SelectionSecondaryBrush}" />
     </Style>
-    <Style Selector="Button.recent.active Path.glyph.favorite">
+    <Style Selector="Button.recent.active Path.glyph.favorite, Grid.recentRowHost.active Button.rowStar Path.glyph.favorite">
         <Setter Property="Fill" Value="{DynamicResource SelectionTextBrush}" />
+    </Style>
+    <Style Selector="Grid.recentRowHost.active Button.rowStar Path.glyph:not(.favorite)">
+        <Setter Property="Stroke" Value="{DynamicResource SelectionSecondaryBrush}" />
+    </Style>
+    <Style Selector="Grid.recentRowHost.active Button.rowStar:pointerover /template/ ContentPresenter#Face">
+        <Setter Property="Background" Value="#24FFFFFF" />
+    </Style>
+    <Style Selector="Button.rowStar">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.rowStar.favorited, Grid.recentRowHost:pointerover Button.rowStar">
+        <Setter Property="Opacity" Value="1" />
     </Style>
     <Style Selector="Border.hairline">
         <Setter Property="Height" Value="1" />

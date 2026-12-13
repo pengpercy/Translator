@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -10,17 +11,54 @@ namespace Translator.Views;
 
 public partial class UpdateWindow : Window
 {
+    private const double ProgressWidth = 448;
+    private const double ProgressHeight = 176;
+    private const double PromptWidth = 588;
+    private const double PromptHeight = 452;
+
+    private readonly UpdateViewModel _viewModel;
+
     public UpdateWindow() : this(new UpdateViewModel())
     {
     }
 
     public UpdateWindow(UpdateViewModel viewModel)
     {
+        _viewModel = viewModel;
         InitializeComponent();
         TranslatorWindowChrome.Attach(this);
         DataContext = viewModel;
+        ApplyWindowSize(viewModel.IsPromptMode, recenter: false);
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.CloseRequested += (_, _) => Close();
-        Closed += (_, _) => viewModel.Cancel();
+        Closed += (_, _) =>
+        {
+            viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            viewModel.Cancel();
+        };
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(UpdateViewModel.IsPromptMode))
+            ApplyWindowSize(_viewModel.IsPromptMode, recenter: true);
+    }
+
+    private void ApplyWindowSize(bool isPromptMode, bool recenter)
+    {
+        var targetWidth = isPromptMode ? PromptWidth : ProgressWidth;
+        var targetHeight = isPromptMode ? PromptHeight : ProgressHeight;
+
+        if (recenter && IsVisible && Width > 0 && Height > 0)
+        {
+            var scale = RenderScaling > 0 ? RenderScaling : 1.0;
+            var dx = (int)Math.Round((targetWidth - Width) * scale / 2.0);
+            var dy = (int)Math.Round((targetHeight - Height) * scale / 2.0);
+            Position = new PixelPoint(Position.X - dx, Position.Y - dy);
+        }
+
+        Width = targetWidth;
+        Height = targetHeight;
     }
 
     private void DragTitleBar(object? sender, PointerPressedEventArgs e)

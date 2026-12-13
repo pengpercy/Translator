@@ -138,23 +138,38 @@
                                         <ItemsControl ItemsSource="{Binding Items}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:HistoryItemViewModel">
-                                                    <Button Classes="plain recent" Margin="0,0,0,4" CommandParameter="{Binding}"
-                                                            Command="{Binding $parent[views:MainWindow].DataContext.SelectHistoryItemCommand}">
+                                                    <Grid Classes="recentRowHost" Margin="0,0,0,4">
                                                         <Classes.active>
                                                             <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
                                                                 <Binding Path="$parent[views:MainWindow].DataContext.SelectedHistoryItem" />
                                                                 <Binding />
                                                             </MultiBinding>
                                                         </Classes.active>
-                                                        <Grid ColumnDefinitions="*,19" ColumnSpacing="6">
-                                                            <StackPanel Spacing="4" VerticalAlignment="Center">
-                                                                <TextBlock Classes="ellipsis heading" Text="{Binding PreviewTitle}" />
-                                                                <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
-                                                            </StackPanel>
-                                                            <Path Grid.Column="1" Classes="glyph favorite" Data="{StaticResource IconStarFilled}"
-                                                                  IsVisible="{Binding IsFavorite}" VerticalAlignment="Top" Margin="0,4,0,0" />
-                                                        </Grid>
-                                                    </Button>
+                                                        <Button Classes="plain recent" CommandParameter="{Binding}"
+                                                                Command="{Binding $parent[views:MainWindow].DataContext.SelectHistoryItemCommand}">
+                                                            <Classes.active>
+                                                                <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                                    <Binding Path="$parent[views:MainWindow].DataContext.SelectedHistoryItem" />
+                                                                    <Binding />
+                                                                </MultiBinding>
+                                                            </Classes.active>
+                                                            <Grid ColumnDefinitions="*,26" ColumnSpacing="4">
+                                                                <StackPanel Spacing="4" VerticalAlignment="Center">
+                                                                    <TextBlock Classes="ellipsis heading" Text="{Binding PreviewTitle}" />
+                                                                    <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </Button>
+                                                        <Button Classes="plain rowStar" Classes.favorited="{Binding IsFavorite}"
+                                                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                                Command="{Binding $parent[views:MainWindow].DataContext.ToggleItemFavoriteCommand}"
+                                                                CommandParameter="{Binding}" ToolTip.Tip="收藏/取消收藏" AutomationProperties.Name="收藏/取消收藏">
+                                                            <Panel>
+                                                                <Path Classes="glyph" Width="14" Height="14" Data="{StaticResource IconStar}" IsVisible="{Binding !IsFavorite}" />
+                                                                <Path Classes="glyph favorite" Width="14" Height="14" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" />
+                                                            </Panel>
+                                                        </Button>
+                                                    </Grid>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>

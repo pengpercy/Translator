@@ -726,6 +726,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
+    private async Task ToggleItemFavoriteAsync(HistoryItemViewModel? item)
+    {
+        if (item is null) return;
+        item.IsFavorite = !item.IsFavorite;
+        if (_currentRecordId == item.Id || ReferenceEquals(SelectedHistoryItem, item))
+            IsCurrentFavorite = item.IsFavorite;
+        if (_services is not null)
+        {
+            await _services.History.UpdateFavoriteAsync(item.Id, item.IsFavorite);
+            _services.NotifyHistoryChanged();
+        }
+    }
+
+    [RelayCommand]
     private async Task SpeakSourceAsync()
     {
         if (_services is null || string.IsNullOrWhiteSpace(SourceText)) return;

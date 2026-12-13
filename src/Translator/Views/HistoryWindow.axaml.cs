@@ -105,7 +105,7 @@ public partial class HistoryWindow : Window
         Button? target = null;
         foreach (var btn in HistoryGroupsControl.GetVisualDescendants().OfType<Button>())
         {
-            if (btn.Classes.Contains("recent") && btn.IsVisible && ReferenceEquals(btn.DataContext, selected))
+            if (btn.Classes.Contains("recent") && btn.IsEffectivelyVisible && ReferenceEquals(btn.DataContext, selected))
             {
                 target = btn;
                 break;

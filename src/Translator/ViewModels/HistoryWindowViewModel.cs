@@ -156,10 +156,17 @@ public sealed partial class HistoryWindowViewModel : ObservableObject
     private async Task ToggleFavoriteAsync()
     {
         if (SelectedItem is null) return;
-        SelectedItem.IsFavorite = !SelectedItem.IsFavorite;
+        await ToggleItemFavoriteAsync(SelectedItem);
+    }
+
+    [RelayCommand]
+    private async Task ToggleItemFavoriteAsync(HistoryItemViewModel? item)
+    {
+        if (item is null) return;
+        item.IsFavorite = !item.IsFavorite;
         if (_services is not null)
         {
-            await _services.History.UpdateFavoriteAsync(SelectedItem.Id, SelectedItem.IsFavorite);
+            await _services.History.UpdateFavoriteAsync(item.Id, item.IsFavorite);
             _services.NotifyHistoryChanged();
         }
     }

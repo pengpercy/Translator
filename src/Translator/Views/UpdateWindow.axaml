@@ -7,7 +7,7 @@
         Classes="translator"
         Title="{Binding WindowTitle}"
         Icon="avares://Translator/Assets/Branding/app_icon.png"
-        SizeToContent="WidthAndHeight"
+        Width="448" Height="176"
         CanResize="False" CanMaximize="False" CanMinimize="False"
         WindowStartupLocation="CenterOwner"
         ExtendClientAreaToDecorationsHint="True"
@@ -23,15 +23,15 @@
 
         <Panel Grid.Row="1" Margin="24,8,24,22">
             <!-- Prompt mode: new version available -->
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" Width="540" IsVisible="{Binding IsPromptMode}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" IsVisible="{Binding IsPromptMode}">
                 <Image Grid.Column="0" Source="avares://Translator/Assets/Branding/app_icon_macos.png"
-                       Width="64" Height="64" VerticalAlignment="Top" />
-                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                       Width="64" Height="64" Stretch="Uniform" VerticalAlignment="Top" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
                     <TextBlock Grid.Row="0" Text="{Binding UpdateTitleText}" Classes="heading" FontSize="15" />
                     <TextBlock Grid.Row="1" Text="{Binding UpdateDescriptionText}" Classes="muted" FontSize="13"
                                TextWrapping="Wrap" Margin="0,6,0,0" />
                     <TextBlock Grid.Row="2" Text="更新内容" Classes="heading" FontSize="13" Margin="0,14,0,6" />
-                    <Border Grid.Row="3" Height="220" Classes="settingsCard" Padding="14,10">
+                    <Border Grid.Row="3" Classes="settingsCard" Padding="14,10">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <TextBox Classes="input editor" IsReadOnly="True" Text="{Binding ReleaseNotes, Mode=OneWay}"
                                      FontSize="12.5" LineHeight="20" TextWrapping="Wrap" />
@@ -54,16 +54,17 @@
             </Grid>
 
             <!-- Progress / status mode -->
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" Width="400" IsVisible="{Binding IsProgressMode}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" IsVisible="{Binding IsProgressMode}">
                 <Image Grid.Column="0" Source="avares://Translator/Assets/Branding/app_icon_macos.png"
-                       Width="64" Height="64" VerticalAlignment="Top" />
-                <StackPanel Grid.Column="1" Spacing="12">
-                    <TextBlock Text="{Binding StageText}" Classes="heading" FontSize="14" TextWrapping="Wrap" />
-                    <ProgressBar Height="6" MinHeight="6" CornerRadius="3" Minimum="0" Maximum="1"
+                       Width="64" Height="64" Stretch="Uniform" VerticalAlignment="Top" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*">
+                    <TextBlock Grid.Row="0" Text="{Binding StageText}" Classes="heading" FontSize="14" TextWrapping="Wrap" />
+                    <ProgressBar Grid.Row="1" Height="6" MinHeight="6" CornerRadius="3" Minimum="0" Maximum="1"
+                                 Margin="0,12,0,0"
                                  Foreground="{DynamicResource AccentBrush}"
                                  Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}"
                                  IsVisible="{Binding !ShowDismiss}" />
-                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="32">
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,12,0,0" VerticalAlignment="Bottom">
                         <TextBlock Grid.Column="0" Text="{Binding DetailText}" Classes="caption" FontSize="12.5"
                                    TextWrapping="Wrap" VerticalAlignment="Center" />
                         <Panel Grid.Column="1" VerticalAlignment="Bottom">
@@ -78,7 +79,7 @@
                                     IsVisible="{Binding ShowDismiss}" IsDefault="{Binding ShowDismiss}" />
                         </Panel>
                     </Grid>
-                </StackPanel>
+                </Grid>
             </Grid>
         </Panel>
     </Grid>

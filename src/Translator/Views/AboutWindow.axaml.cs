@@ -33,7 +33,6 @@ public partial class AboutWindow : Window
             : "Desktop";
 
         VersionText.Text = $"版本 {version} ({os} · {arch})";
-        RuntimeText.Text = $".NET {Environment.Version.Major}.{Environment.Version.Minor} · Avalonia 12";
     }
 
     public static void ShowSingleton(Window owner, Action? checkForUpdates = null)

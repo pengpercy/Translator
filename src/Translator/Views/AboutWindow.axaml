@@ -5,7 +5,7 @@
         Classes="translator"
         Title="关于 Translator"
         Icon="avares://Translator/Assets/Branding/app_icon.png"
-        Width="360" Height="344"
+        Width="360" Height="324"
         CanResize="False" CanMaximize="False" CanMinimize="False"
         WindowStartupLocation="CenterOwner"
         ExtendClientAreaToDecorationsHint="True"
@@ -20,7 +20,7 @@
                    Width="84" Height="84" Stretch="Uniform" HorizontalAlignment="Center" />
             <TextBlock Text="Translator" Classes="heading" FontSize="20"
                        HorizontalAlignment="Center" Margin="0,12,0,0" />
-            <TextBlock Text="跨平台 AI 桌面翻译工具" Classes="muted" FontSize="12.5"
+            <TextBlock Text="简洁、快速的跨平台 AI 桌面翻译工具" Classes="muted" FontSize="12.5"
                        HorizontalAlignment="Center" Margin="0,4,0,0" />
             <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1" CornerRadius="11" Padding="10,3" HorizontalAlignment="Center" Margin="0,12,0,0">
@@ -30,10 +30,8 @@
                 <Button Classes="plain primary" Content="检查更新" Click="OnCheckUpdatesClick" />
                 <Button Classes="plain secondary" Content="GitHub 仓库" Click="OnOpenGitHubClick" />
             </StackPanel>
-            <TextBlock x:Name="RuntimeText" Classes="caption" FontSize="11"
-                       HorizontalAlignment="Center" Margin="0,20,0,0" Opacity="0.85" />
             <TextBlock Text="MIT License · © 2026 Translator" Classes="caption" FontSize="11"
-                       HorizontalAlignment="Center" Margin="0,4,0,0" Opacity="0.7" />
+                       HorizontalAlignment="Center" Margin="0,22,0,0" Opacity="0.7" />
         </StackPanel>
     </Grid>
 </Window>

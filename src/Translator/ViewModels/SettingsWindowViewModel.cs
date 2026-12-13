@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Translator.Core.Languages;
@@ -36,18 +35,6 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         4 => "关于",
         _ => "设置"
     };
-    public string RuntimeInfoText
-    {
-        get
-        {
-            var os = OperatingSystem.IsMacOS() ? "macOS"
-                : OperatingSystem.IsWindows() ? "Windows"
-                : OperatingSystem.IsLinux() ? "Linux"
-                : "Desktop";
-            var arch = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
-            return $"{os} ({arch}) · .NET {Environment.Version.Major}.{Environment.Version.Minor} · Avalonia 12";
-        }
-    }
 
     // General tab
     public ObservableCollection<OptionItem> UiLanguageOptions { get; } =

@@ -497,7 +497,7 @@
                                Width="72" Height="72" Stretch="Uniform" HorizontalAlignment="Center" />
                         <TextBlock Text="Translator" Classes="heading" FontSize="19"
                                    HorizontalAlignment="Center" Margin="0,10,0,0" />
-                        <TextBlock Text="跨平台 AI 桌面翻译工具" Classes="muted" FontSize="12.5"
+                        <TextBlock Text="简洁、快速的跨平台 AI 桌面翻译工具" Classes="muted" FontSize="12.5"
                                    HorizontalAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
                     <Border Classes="settingsCard">
@@ -507,12 +507,6 @@
                                     <TextBlock Text="当前版本" VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CurrentVersionText}" VerticalAlignment="Center" />
                                     <Button Grid.Column="2" Classes="plain primary" Content="检查更新" Command="{Binding CheckForUpdatesCommand}" />
-                                </Grid>
-                            </Border>
-                            <Border Classes="settingsRow">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                    <TextBlock Text="运行环境" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding RuntimeInfoText}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                             <Border Classes="settingsRow">

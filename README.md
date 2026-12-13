@@ -4,15 +4,14 @@
 
 # Translator
 
-**Native macOS-style Cross-Platform AI Desktop Translator**
+**A Fast, Lightweight, Native-Feeling AI Desktop Translator**
 
-Built with .NET 10, Avalonia 12, and NativeAOT. Fast startup, compact binary, local SQLite history, multi-provider LLM streaming, language detection, dictionary word mode, and native OCR screenshot translation.
+Designed for focused reading and writing across macOS, Windows, and Linux. Instant startup, streaming multi-model translation, automatic language detection, structured dictionary lookup, local history & favorites, and offline screenshot OCR translation.
 
 <p>
   <a href="https://github.com/pengpercy/Translator/releases/latest"><img src="https://img.shields.io/github/v/release/pengpercy/Translator?style=flat-square&amp;color=007AFF" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-475569?style=flat-square" alt="Platforms" />
-  <img src="https://img.shields.io/badge/Runtime-.NET%2010%20NativeAOT-512BD4?style=flat-square" alt="NativeAOT" />
-  <a href="https://github.com/pengpercy/Translator/actions"><img src="https://img.shields.io/github/actions/workflow/status/pengpercy/Translator/ci.yml?style=flat-square&amp;label=CI" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT License" />
 </p>
 
 <p>
@@ -68,13 +67,13 @@ Standalone history window with search, favorites filter, date grouping, multi-se
 ## Features
 
 - **Multi-Mode AI Translation**: Translate, Polishing, Summarize, Grammar Analysis, Explain Code, and automatic single-word Dictionary mode.
-- **Multi-Provider Streaming & Dynamic Models**: Supports OpenAI, OpenAI-compatible APIs, DeepSeek, Anthropic Claude, Google Gemini, and local Ollama. Automatically fetches available models from `/models` or lets you enter any custom model name.
-- **Language Detection**: Built-in offline detector (70+ languages, Simplified/Traditional Chinese distinction) with optional Google, Bing, and Baidu remote detection and automatic local fallback.
-- **Local-First SQLite History**: Full-text search, favorites, date grouping, auto-save or manual save mode, batch delete, and JSON / Markdown export.
+- **Multi-Provider Streaming & Flexible Models**: Works with OpenAI, OpenAI-compatible APIs, DeepSeek, Anthropic Claude, Google Gemini, and local Ollama. Automatically fetches available models or lets you enter any custom model name.
+- **Smart Language Detection**: Built-in offline detection for 70+ languages (including Simplified/Traditional Chinese), with optional Google, Bing, and Baidu detection and automatic local fallback.
+- **Local-First History & Favorites**: Full-text search, favorites, date grouping, auto-save or manual save mode, batch delete, JSON / Markdown export, and speech playback.
 - **Screenshot OCR & Selection Translation**:
-  - Offline native OCR: Apple Vision (`VNRecognizeTextRequest`) on macOS, `Windows.Media.Ocr` on Windows 10+, and `tesseract` on Linux.
-  - Global hotkeys with macOS Screen Recording & Accessibility permission preflight and one-click System Settings guidance.
-- **NativeAOT Compiled**: Release builds compile to a single native executable with full trimming and zero-reflection JSON serialization.
+  - Offline system OCR across macOS, Windows, and Linux for instant screenshot text recognition.
+  - Global hotkeys with guided macOS Screen Recording & Accessibility permission setup.
+- **Fast & Lightweight**: Instant launch, low memory footprint, and built-in automatic updates.
 
 ---
 
@@ -100,6 +99,6 @@ dotnet run --project src/Translator/Translator.csproj
 # Run unit tests
 dotnet test Translator.sln -c Release
 
-# Publish Release NativeAOT binary (example: macOS Apple Silicon)
+# Publish release binary (example: macOS Apple Silicon)
 dotnet publish src/Translator/Translator.csproj -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```

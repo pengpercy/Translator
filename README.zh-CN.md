@@ -4,15 +4,14 @@
 
 # Translator
 
-**macOS 原生风格的跨平台 AI 桌面翻译工具**
+**简洁、快速的跨平台 AI 桌面翻译工具**
 
-基于 .NET 10、Avalonia 12 与 NativeAOT 构建。原生启动速度、轻量单文件体积，支持多模型流式翻译、语种自动检测、单词词典模式、本机 SQLite 历史记录与离线截图文字识别翻译。
+专为专注阅读与写作打造，支持 macOS、Windows 与 Linux。极速启动、多模型流式翻译、语种自动检测、单词词典视图、本机历史收藏与离线截图识字翻译。
 
 <p>
   <a href="https://github.com/pengpercy/Translator/releases/latest"><img src="https://img.shields.io/github/v/release/pengpercy/Translator?style=flat-square&amp;color=007AFF" alt="最新发布版本" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows%20%7C%20Linux-475569?style=flat-square" alt="支持平台" />
-  <img src="https://img.shields.io/badge/Runtime-.NET%2010%20NativeAOT-512BD4?style=flat-square" alt="NativeAOT" />
-  <a href="https://github.com/pengpercy/Translator/actions"><img src="https://img.shields.io/github/actions/workflow/status/pengpercy/Translator/ci.yml?style=flat-square&amp;label=CI" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/License-MIT-22C55E?style=flat-square" alt="MIT 协议" />
 </p>
 
 <p>
@@ -68,13 +67,13 @@
 ## 核心特性
 
 - **五种 AI 翻译模式**：翻译、润色、总结、语法分析、解释代码，以及自动识别的独立单词词典模式。
-- **多模型流式接口与动态模型拉取**：支持 OpenAI、OpenAI 兼容接口、DeepSeek、Anthropic Claude、Google Gemini 与本地 Ollama；支持从接口 `/models` 自动拉取模型列表，也可自由输入任意自定义模型名。
-- **语种自动检测**：内置离线语种检测（支持 70+ 语言及简繁体中文区分），可选 Google / Bing / 百度远程检测并在失败时自动回退本地检测。
-- **本地 SQLite 历史记录**：支持自动保存或手动保存模式、关键词搜索、收藏筛选、批量删除、JSON / Markdown 导出，以及原文/译文/例句语音朗读。
-- **截图 OCR 与划词翻译**：
-  - 全平台离线文字识别：macOS 调用原生 Apple Vision（`VNRecognizeTextRequest`），Windows 10+ 调用 `Windows.Media.Ocr`，Linux 调用 `tesseract`。
-  - 支持全局快捷键注册/释放，macOS 自动预检「录屏与系统录音」与「辅助功能」权限并提供一键跳转系统设置引导。
-- **Release NativeAOT 编译**：单文件原生二进制发布，极速冷启动、低内存占用。
+- **多服务商流式输出与灵活模型选择**：支持 OpenAI、OpenAI 兼容接口、DeepSeek、Anthropic Claude、Google Gemini 与本地 Ollama；可自动拉取可用模型，也支持自由输入自定义模型名。
+- **智能语种检测**：内置离线语种检测（支持 70+ 语言及简繁体中文区分），可选 Google / Bing / 百度检测并在异常时自动回退本地。
+- **本机历史记录与收藏**：支持自动保存或手动保存、关键词搜索、一键收藏筛选、批量删除、JSON / Markdown 导出，以及原文/译文/例句语音朗读。
+- **截图识字与划词翻译**：
+  - 全平台离线文字识别，截图即译，无需上传图片到第三方 OCR 服务。
+  - 支持全局快捷键注册/释放，macOS 自动检查权限并提供一键跳转系统设置引导。
+- **轻量流畅与自动更新**：原生级冷启动速度、低内存占用，内置应用内自动检查更新与一键安装。
 
 ---
 
@@ -100,6 +99,6 @@ dotnet run --project src/Translator/Translator.csproj
 # 运行单元测试
 dotnet test Translator.sln -c Release
 
-# 发布 Release NativeAOT 二进制（以 macOS Apple Silicon 为例）
+# 发布 Release 二进制（以 macOS Apple Silicon 为例）
 dotnet publish src/Translator/Translator.csproj -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```

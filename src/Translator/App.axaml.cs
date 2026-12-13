@@ -77,6 +77,7 @@ public partial class App : Application
             }
 
             vm.ShowMainWindowRequested = ActivateMainWindow;
+            vm.OpenAboutRequested = () => AboutWindow.ShowSingleton(mainWindow, () => UpdateWindowService.CheckInteractively(services, mainWindow));
             vm.CheckForUpdatesRequested = () => UpdateWindowService.CheckInteractively(services, mainWindow);
             vm.QuitAppRequested = () => desktop.Shutdown();
 

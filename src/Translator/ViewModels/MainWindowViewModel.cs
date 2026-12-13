@@ -111,6 +111,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     // Window navigation callbacks
     public Action? ShowMainWindowRequested { get; set; }
     public Action? QuitAppRequested { get; set; }
+    public Action? OpenAboutRequested { get; set; }
     public Action? CheckForUpdatesRequested { get; set; }
     public Action? OpenSettingsRequested { get; set; }
     public Action? OpenHistoryRequested { get; set; }
@@ -826,6 +827,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void ShowMainWindow() => ShowMainWindowRequested?.Invoke();
+
+    [RelayCommand]
+    private void OpenAbout() => OpenAboutRequested?.Invoke();
 
     [RelayCommand]
     private void QuitApp() => QuitAppRequested?.Invoke();

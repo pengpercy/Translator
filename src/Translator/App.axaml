@@ -7,6 +7,7 @@
              RequestedThemeVariant="Default">
     <NativeMenu.Menu>
         <NativeMenu>
+            <NativeMenuItem Header="关于 Translator" Command="{Binding OpenAboutCommand}" />
             <NativeMenuItem Header="检查更新..." Command="{Binding CheckForUpdatesCommand}" />
             <NativeMenuItemSeparator />
             <NativeMenuItem Header="设置..." Gesture="Cmd+," Command="{Binding OpenSettingsCommand}" />
@@ -33,6 +34,7 @@
                         <NativeMenuItem Header="全部历史记录" Command="{Binding OpenAllHistoryCommand}" />
                         <NativeMenuItem Header="设置..." Command="{Binding OpenSettingsCommand}" />
                         <NativeMenuItem Header="检查更新..." Command="{Binding CheckForUpdatesCommand}" />
+                        <NativeMenuItem Header="关于 Translator" Command="{Binding OpenAboutCommand}" />
                         <NativeMenuItemSeparator />
                         <NativeMenuItem Header="退出 Translator" Command="{Binding QuitAppCommand}" />
                     </NativeMenu>

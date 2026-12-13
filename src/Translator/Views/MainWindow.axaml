@@ -267,7 +267,7 @@
                                                FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
                                     <TextBlock Classes="caption" Text="{Binding DetectedLanguageName}"
                                                IsVisible="{Binding IsAutoDetect}" VerticalAlignment="Center" Margin="0,1,0,0" />
-                                    <Path Classes="glyph accent" Width="10" Height="10" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                                    <Path Classes="glyph accent" Width="10" Height="6" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="0,2,0,0" />
                                 </StackPanel>
                                 <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="langPopover" Opened="OnSourceLangFlyoutOpened">
@@ -318,7 +318,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding SelectedTargetLanguage?.DisplayName, FallbackValue=简体中文}"
                                                FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                    <Path Classes="glyph accent" Width="10" Height="10" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="1,1,0,0" />
+                                    <Path Classes="glyph accent" Width="10" Height="6" Data="{StaticResource IconChevronDown}" VerticalAlignment="Center" Margin="0,2,0,0" />
                                 </StackPanel>
                                 <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedLeft" FlyoutPresenterClasses="langPopover" Opened="OnTargetLangFlyoutOpened">

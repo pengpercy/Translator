@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Translator.Views.AboutWindow"
+        Classes="translator"
+        Title="关于 Translator"
+        Icon="avares://Translator/Assets/Branding/app_icon.png"
+        Width="360" Height="344"
+        CanResize="False" CanMaximize="False" CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="34"
+        WindowDecorations="Full"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="CloseButton"
+        Background="{DynamicResource SettingsBackgroundBrush}">
+    <Grid RowDefinitions="34,*">
+        <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" PointerPressed="DragTitleBar" />
+        <StackPanel Grid.Row="1" Margin="28,6,28,22" HorizontalAlignment="Center" Spacing="0">
+            <Image Source="avares://Translator/Assets/Branding/app_icon_macos.png"
+                   Width="84" Height="84" Stretch="Uniform" HorizontalAlignment="Center" />
+            <TextBlock Text="Translator" Classes="heading" FontSize="20"
+                       HorizontalAlignment="Center" Margin="0,12,0,0" />
+            <TextBlock Text="跨平台 AI 桌面翻译工具" Classes="muted" FontSize="12.5"
+                       HorizontalAlignment="Center" Margin="0,4,0,0" />
+            <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="11" Padding="10,3" HorizontalAlignment="Center" Margin="0,12,0,0">
+                <TextBlock x:Name="VersionText" Classes="caption" FontSize="11.5" HorizontalAlignment="Center" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,20,0,0">
+                <Button Classes="plain primary" Content="检查更新" Click="OnCheckUpdatesClick" />
+                <Button Classes="plain secondary" Content="GitHub 仓库" Click="OnOpenGitHubClick" />
+            </StackPanel>
+            <TextBlock x:Name="RuntimeText" Classes="caption" FontSize="11"
+                       HorizontalAlignment="Center" Margin="0,20,0,0" Opacity="0.85" />
+            <TextBlock Text="MIT License · © 2026 Translator" Classes="caption" FontSize="11"
+                       HorizontalAlignment="Center" Margin="0,4,0,0" Opacity="0.7" />
+        </StackPanel>
+    </Grid>
+</Window>

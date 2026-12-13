@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Translator.Core.Languages;
@@ -25,14 +26,28 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     public bool IsServiceTab => SelectedTabIndex == 1;
     public bool IsHistoryTab => SelectedTabIndex == 2;
     public bool IsShortcutsTab => SelectedTabIndex == 3;
+    public bool IsAboutTab => SelectedTabIndex == 4;
     public string WindowTitle => SelectedTabIndex switch
     {
         0 => "通用",
         1 => "翻译服务",
         2 => "历史记录",
         3 => "快捷键",
+        4 => "关于",
         _ => "设置"
     };
+    public string RuntimeInfoText
+    {
+        get
+        {
+            var os = OperatingSystem.IsMacOS() ? "macOS"
+                : OperatingSystem.IsWindows() ? "Windows"
+                : OperatingSystem.IsLinux() ? "Linux"
+                : "Desktop";
+            var arch = RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
+            return $"{os} ({arch}) · .NET {Environment.Version.Major}.{Environment.Version.Minor} · Avalonia 12";
+        }
+    }
 
     // General tab
     public ObservableCollection<OptionItem> UiLanguageOptions { get; } =
@@ -292,6 +307,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(IsServiceTab));
         OnPropertyChanged(nameof(IsHistoryTab));
         OnPropertyChanged(nameof(IsShortcutsTab));
+        OnPropertyChanged(nameof(IsAboutTab));
         OnPropertyChanged(nameof(WindowTitle));
         if (value == 2) _ = RefreshHistoryStatsAsync();
         if (value == 3) RefreshMacPermissions();
@@ -450,4 +466,10 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void CheckForUpdates() => CheckForUpdatesRequested?.Invoke();
+
+    [RelayCommand]
+    private void OpenGitHub() => Views.AboutWindow.OpenExternalUrl(Views.AboutWindow.RepositoryUrl);
+
+    [RelayCommand]
+    private void OpenIssues() => Views.AboutWindow.OpenExternalUrl(Views.AboutWindow.IssuesUrl);
 }

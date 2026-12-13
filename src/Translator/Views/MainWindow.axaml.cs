@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Translator.Core.Models;
 using Translator.Helpers;
+using Translator.Services;
 using Translator.ViewModels;
 
 namespace Translator.Views;
@@ -243,7 +244,12 @@ public partial class MainWindow : Window
                 }
                 OpenPopupPreview(isSelection: false);
             },
-            PreviewSelectionPopupRequested = () => OpenPopupPreview(isSelection: true)
+            PreviewSelectionPopupRequested = () => OpenPopupPreview(isSelection: true),
+            CheckForUpdatesRequested = () =>
+            {
+                if (services is not null)
+                    UpdateWindowService.CheckInteractively(services, _settingsWindow ?? (Window)this);
+            }
         };
         _settingsWindow = new SettingsWindow { DataContext = viewModel };
         _settingsWindow.Closed += (_, _) => _settingsWindow = null;

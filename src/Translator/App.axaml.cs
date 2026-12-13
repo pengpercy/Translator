@@ -77,7 +77,17 @@ public partial class App : Application
             }
 
             vm.ShowMainWindowRequested = ActivateMainWindow;
+            vm.CheckForUpdatesRequested = () => UpdateWindowService.CheckInteractively(services, mainWindow);
             vm.QuitAppRequested = () => desktop.Shutdown();
+
+            mainWindow.Opened += (_, _) =>
+            {
+                _ = Task.Run(async () =>
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3));
+                    await UpdateWindowService.CheckAutomaticallyAsync(services, mainWindow);
+                });
+            };
 
             SingleInstance?.SetActivateHandler(ActivateMainWindow);
 

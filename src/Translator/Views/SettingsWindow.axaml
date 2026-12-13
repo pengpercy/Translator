@@ -172,6 +172,26 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="软件更新" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="自动下载并安装更新" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="mac" IsChecked="{Binding AutoInstallUpdates}" AutomationProperties.Name="自动下载并安装更新" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                        <TextBlock Text="当前版本" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="caption" Text="{Binding CurrentVersionText}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="plain secondary" Content="检查更新" Command="{Binding CheckForUpdatesCommand}" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding IsServiceTab}" Spacing="16">
                     <StackPanel Spacing="7">

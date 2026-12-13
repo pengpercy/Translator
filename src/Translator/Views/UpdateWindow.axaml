@@ -1,0 +1,85 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:Translator.Views"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Translator.Views.UpdateWindow"
+        x:DataType="views:UpdateViewModel"
+        Classes="translator"
+        Title="{Binding WindowTitle}"
+        Icon="avares://Translator/Assets/Branding/app_icon.png"
+        SizeToContent="WidthAndHeight"
+        CanResize="False" CanMaximize="False" CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="38"
+        WindowDecorations="Full"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="CloseButton"
+        Background="{DynamicResource SettingsBackgroundBrush}">
+    <Grid RowDefinitions="38,*">
+        <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" PointerPressed="DragTitleBar">
+            <TextBlock Classes="heading" FontSize="13" Text="{Binding WindowTitle}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+        </Border>
+
+        <Panel Grid.Row="1" Margin="24,8,24,22">
+            <!-- Prompt mode: new version available -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" Width="540" IsVisible="{Binding IsPromptMode}">
+                <Image Grid.Column="0" Source="avares://Translator/Assets/Branding/app_icon_macos.png"
+                       Width="64" Height="64" VerticalAlignment="Top" />
+                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                    <TextBlock Grid.Row="0" Text="{Binding UpdateTitleText}" Classes="heading" FontSize="15" />
+                    <TextBlock Grid.Row="1" Text="{Binding UpdateDescriptionText}" Classes="muted" FontSize="13"
+                               TextWrapping="Wrap" Margin="0,6,0,0" />
+                    <TextBlock Grid.Row="2" Text="更新内容" Classes="heading" FontSize="13" Margin="0,14,0,6" />
+                    <Border Grid.Row="3" Height="220" Classes="settingsCard" Padding="14,10">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <TextBox Classes="input editor" IsReadOnly="True" Text="{Binding ReleaseNotes, Mode=OneWay}"
+                                     FontSize="12.5" LineHeight="20" TextWrapping="Wrap" />
+                        </ScrollViewer>
+                    </Border>
+                    <CheckBox Grid.Row="4" IsChecked="{Binding AutoInstallUpdates}" Margin="0,12,0,0">
+                        <TextBlock Text="以后自动下载并安装更新" FontSize="12.5" />
+                    </CheckBox>
+                    <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" Margin="0,14,0,0">
+                        <Button Grid.Column="0" Classes="plain secondary" Content="跳过此版本"
+                                Command="{Binding SkipThisVersionCommand}" />
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10">
+                            <Button Classes="plain secondary" Content="稍后提醒"
+                                    Command="{Binding RemindMeLaterCommand}" />
+                            <Button Classes="plain primary" Content="安装更新"
+                                    Command="{Binding InstallUpdateCommand}" IsDefault="True" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Progress / status mode -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20" Width="400" IsVisible="{Binding IsProgressMode}">
+                <Image Grid.Column="0" Source="avares://Translator/Assets/Branding/app_icon_macos.png"
+                       Width="64" Height="64" VerticalAlignment="Top" />
+                <StackPanel Grid.Column="1" Spacing="12">
+                    <TextBlock Text="{Binding StageText}" Classes="heading" FontSize="14" TextWrapping="Wrap" />
+                    <ProgressBar Height="6" MinHeight="6" CornerRadius="3" Minimum="0" Maximum="1"
+                                 Foreground="{DynamicResource AccentBrush}"
+                                 Value="{Binding Progress}" IsIndeterminate="{Binding IsIndeterminate}"
+                                 IsVisible="{Binding !ShowDismiss}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinHeight="32">
+                        <TextBlock Grid.Column="0" Text="{Binding DetailText}" Classes="caption" FontSize="12.5"
+                                   TextWrapping="Wrap" VerticalAlignment="Center" />
+                        <Panel Grid.Column="1" VerticalAlignment="Bottom">
+                            <Button Classes="plain secondary" Content="取消"
+                                    Command="{Binding CancelUpdateCommand}"
+                                    IsVisible="{Binding ShowCancel}" IsEnabled="{Binding CanCancel}" />
+                            <Button Classes="plain primary" Content="安装并重启"
+                                    Command="{Binding InstallAndRelaunchCommand}"
+                                    IsVisible="{Binding ShowInstallAndRelaunch}" IsDefault="{Binding ShowInstallAndRelaunch}" />
+                            <Button Classes="plain primary" Content="好"
+                                    Command="{Binding DismissCommand}"
+                                    IsVisible="{Binding ShowDismiss}" IsDefault="{Binding ShowDismiss}" />
+                        </Panel>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Panel>
+    </Grid>
+</Window>

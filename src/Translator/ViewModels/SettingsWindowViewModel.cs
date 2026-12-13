@@ -70,6 +70,8 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         new("18", "18 磅")
     ];
     [ObservableProperty] private OptionItem? _selectedFontSize;
+    [ObservableProperty] private bool _autoInstallUpdates;
+    public string CurrentVersionText => $"v{UpdateService.GetCurrentVersion()}";
 
     // Service tab
     public ObservableCollection<OptionItem> ProviderOptions { get; } =
@@ -141,6 +143,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
     public Action? PreviewScreenshotPopupRequested { get; set; }
     public Action? PreviewSelectionPopupRequested { get; set; }
+    public Action? CheckForUpdatesRequested { get; set; }
 
     public SettingsWindowViewModel() : this(null)
     {
@@ -166,6 +169,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
             TranslateShortcut = s.TranslateShortcut;
             SelectedTheme = ThemeOptions.FirstOrDefault(o => o.Value == s.Theme.ToString()) ?? ThemeOptions[0];
             SelectedFontSize = FontSizeOptions.FirstOrDefault(o => o.Value == s.BodyFontSize.ToString()) ?? FontSizeOptions[2];
+            AutoInstallUpdates = s.AutoInstallUpdates;
 
             SelectedProvider = ProviderOptions.FirstOrDefault(o => o.Value == s.Provider.ToString()) ?? ProviderOptions[0];
             ApiBaseUrl = s.ApiBaseUrl;
@@ -263,6 +267,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
         s.SelectionTranslateEnabled = SelectionTranslateEnabled;
         s.SelectionShortcut = SelectionShortcut;
         s.ShowResultInPopup = ShowResultInPopup;
+        s.AutoInstallUpdates = AutoInstallUpdates;
 
         _services.SaveSettings();
     }
@@ -300,6 +305,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
     partial void OnTranslateShortcutChanged(string value) => Persist();
     partial void OnSelectedThemeChanged(OptionItem? value) => Persist();
     partial void OnSelectedFontSizeChanged(OptionItem? value) => Persist();
+    partial void OnAutoInstallUpdatesChanged(bool value) => Persist();
 
     partial void OnSelectedProviderChanged(OptionItem? value)
     {
@@ -441,4 +447,7 @@ public sealed partial class SettingsWindowViewModel : ObservableObject
 
     [RelayCommand]
     private void PreviewSelectionPopup() => PreviewSelectionPopupRequested?.Invoke();
+
+    [RelayCommand]
+    private void CheckForUpdates() => CheckForUpdatesRequested?.Invoke();
 }

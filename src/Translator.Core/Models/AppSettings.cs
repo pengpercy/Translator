@@ -40,6 +40,10 @@ public sealed class AppSettings
     public double WindowWidth { get; set; } = 980;
     public double WindowHeight { get; set; } = 640;
     public bool IsAlwaysOnTop { get; set; }
+
+    // Updates
+    public bool AutoInstallUpdates { get; set; }
+    public string SkipVersion { get; set; } = string.Empty;
 }
 
 [JsonSourceGenerationOptions(WriteIndented = true, PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]

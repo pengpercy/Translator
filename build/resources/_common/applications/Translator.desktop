@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Translator
+Comment=Cross-Platform AI Translation Tool
+Exec=/opt/Translator/Translator
+Icon=/usr/share/icons/Translator.png
+Terminal=false
+Type=Application
+Categories=Utility;Office;Education;

@@ -1,0 +1,455 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Translator.ViewModels"
+        xmlns:models="using:Translator.Core.Models"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Translator.Views.SettingsWindow" x:DataType="vm:SettingsWindowViewModel"
+        Classes="translator" Title="{Binding WindowTitle, FallbackValue=设置}" Width="620" Height="580"
+        CanResize="False" CanMaximize="False" WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="44" WindowDecorations="Full"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, CloseButton"
+        Background="{DynamicResource SettingsBackgroundBrush}">
+    <Grid RowDefinitions="44,48,*">
+        <Border Background="Transparent" chrome:WindowDecorationProperties.ElementRole="TitleBar" PointerPressed="DragTitleBar">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False">
+                <Border IsVisible="{Binding ButtonsOnLeft}" Width="{Binding LeftCaptionInset}" />
+                <TextBlock Classes="heading" FontSize="14" Text="{Binding WindowTitle}" />
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="5" Margin="11,0,11,2">
+                <Button Classes="plain preference" Classes.active="{Binding IsGeneralTab}" Command="{Binding SelectTabCommand}" CommandParameter="0">
+                    <StackPanel Spacing="4">
+                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconGear}" HorizontalAlignment="Center" />
+                        <TextBlock Text="通用" FontSize="12" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="plain preference" Classes.active="{Binding IsServiceTab}" Command="{Binding SelectTabCommand}" CommandParameter="1">
+                    <StackPanel Spacing="4">
+                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconService}" HorizontalAlignment="Center" />
+                        <TextBlock Text="翻译服务" FontSize="12" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="plain preference" Classes.active="{Binding IsHistoryTab}" Command="{Binding SelectTabCommand}" CommandParameter="2">
+                    <StackPanel Spacing="4">
+                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconHistory}" HorizontalAlignment="Center" />
+                        <TextBlock Text="历史记录" FontSize="12" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="plain preference" Classes.active="{Binding IsShortcutsTab}" Command="{Binding SelectTabCommand}" CommandParameter="3">
+                    <StackPanel Spacing="4">
+                        <Path Classes="glyph" Width="18" Height="18" Data="{StaticResource IconKeyboard}" HorizontalAlignment="Center" />
+                        <TextBlock Text="快捷键" FontSize="12" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" Padding="28,20,28,22">
+            <Panel x:Name="TabContentHost">
+                <StackPanel IsVisible="{Binding IsGeneralTab}" Spacing="18">
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="语言" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="界面语言" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="界面语言"
+                                                      ItemsSource="{Binding UiLanguageOptions}" SelectedItem="{Binding SelectedUiLanguage}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="源语言" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="源语言"
+                                                      ItemsSource="{Binding SourceLanguageOptions}" SelectedItem="{Binding SelectedDefaultSourceLang}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:LanguageItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="目标语言" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="目标语言"
+                                                      ItemsSource="{Binding TargetLanguageOptions}" SelectedItem="{Binding SelectedDefaultTargetLang}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="models:LanguageItem"><TextBlock Text="{Binding DisplayName}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="翻译" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="输入后自动翻译" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ToggleSwitch Classes="mac" IsChecked="{Binding AutoTranslateOnInput}" AutomationProperties.Name="输入后自动翻译" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="翻译完成后自动复制译文" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ToggleSwitch Classes="mac" IsChecked="{Binding AutoCopyResult}" AutomationProperties.Name="翻译完成后自动复制译文" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="翻译快捷键" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Classes="keycap"><TextBlock Text="{Binding TranslateShortcut}" HorizontalAlignment="Center" /></Border>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="外观" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="主题" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="主题"
+                                                      ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="正文字号" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="正文字号"
+                                                      ItemsSource="{Binding FontSizeOptions}" SelectedItem="{Binding SelectedFontSize}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsServiceTab}" Spacing="16">
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="服务配置" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="服务商" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="服务商"
+                                                      ItemsSource="{Binding ProviderOptions}" SelectedItem="{Binding SelectedProvider}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="接口地址" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBox Classes="input field" Width="260" HorizontalAlignment="Right" Text="{Binding ApiBaseUrl}" AutomationProperties.Name="接口地址" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="API 密钥" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBox Classes="input field" Width="260" HorizontalAlignment="Right" Text="{Binding ApiKey}" AutomationProperties.Name="API 密钥" PasswordChar="•" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="模型" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="196" HorizontalAlignment="Right" AutomationProperties.Name="模型"
+                                                      IsEditable="True" PlaceholderText="输入或选择模型"
+                                                      ItemsSource="{Binding ModelOptions}"
+                                                      Text="{Binding SelectedModel, Mode=TwoWay}" />
+                                            <Button Classes="plain secondary" Height="25" Padding="9,0"
+                                                    Command="{Binding FetchModelsCommand}" IsEnabled="{Binding !IsFetchingModels}"
+                                                    ToolTip.Tip="从当前接口自动获取可用模型列表" AutomationProperties.Name="获取模型">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <Path Classes="glyph" Width="12" Height="12" Data="{StaticResource IconRetry}" />
+                                                    <TextBlock Text="获取" FontSize="12" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="语种检测引擎" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="190" HorizontalAlignment="Right" AutomationProperties.Name="语种检测引擎"
+                                                      ItemsSource="{Binding DetectionEngineOptions}" SelectedItem="{Binding SelectedDetectionEngine}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="连接状态" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                                <TextBlock Classes="caption" Classes.positive="{Binding ConnectionStatusSuccess, TargetNullValue=False}"
+                                                           Text="{Binding ConnectionStatusText}" VerticalAlignment="Center" />
+                                                <ProgressBar Width="30" Height="4" IsIndeterminate="True" IsVisible="{Binding IsTestingConnection}" VerticalAlignment="Center" />
+                                                <Button Classes="plain secondary" Content="测试连接" Command="{Binding TestConnectionCommand}" IsEnabled="{Binding !IsTestingConnection}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="提示词" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="默认提示词" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ComboBox Classes="picker field" Width="152" HorizontalAlignment="Right" AutomationProperties.Name="提示词模式"
+                                                      ItemsSource="{Binding PromptPreviewModeOptions}" SelectedItem="{Binding SelectedPromptPreviewMode}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="vm:OptionItem"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow" Padding="0,8">
+                                    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="65,*" RowSpacing="7">
+                                        <TextBlock Classes="caption" Text="角色" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Classes="input editor" FontFamily="Menlo, Consolas, monospace" FontSize="12" IsReadOnly="True"
+                                                 AutomationProperties.Name="角色提示词" Text="{Binding PromptPreviewRole, Mode=OneWay}" />
+                                        <TextBlock Grid.Row="1" Classes="caption" Text="指令" VerticalAlignment="Center" />
+                                        <TextBox Grid.Row="1" Grid.Column="1" Classes="input editor" FontFamily="Menlo, Consolas, monospace" FontSize="12" IsReadOnly="True"
+                                                 AutomationProperties.Name="指令提示词" Text="{Binding PromptPreviewCommand, Mode=OneWay}" />
+                                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="caption" Text="{Binding PromptPreviewSubtitle}" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsHistoryTab}" Spacing="18">
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="历史记录" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="自动保存翻译记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <ToggleSwitch Classes="mac" IsChecked="{Binding AutoSaveHistory}" AutomationProperties.Name="自动保存翻译记录" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="本机存储" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="全部记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Classes="muted" Text="{Binding TotalHistoryCount}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="收藏记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Classes="muted" Text="{Binding FavoriteCount}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="存储位置" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Classes="caption" Text="{Binding StoragePathText}" TextWrapping="Wrap" MaxWidth="360" ToolTip.Tip="{Binding StoragePathText}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="管理记录" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="导出历史记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Classes="plain secondary" Content="导出" Command="{Binding ExportHistoryCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="清除未收藏记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Classes="plain secondary" Content="清除" Command="{Binding ClearUnfavoritedHistoryCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                        <TextBlock Text="清空全部记录" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Classes="plain danger" Content="清空" Command="{Binding ClearAllHistoryCommand}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsShortcutsTab}" Spacing="16">
+                    <TextBlock Classes="heading" Text="全局快捷键" Margin="0,0,0,-9" />
+                    <Border Classes="settingsCard">
+                        <StackPanel>
+                            <Border Classes="settingsRow" Padding="0,13">
+                                <Grid ColumnDefinitions="22,*,Auto,68" ColumnSpacing="9">
+                                    <Path Classes="glyph accent" Width="18" Height="18" Data="{StaticResource IconScreenshot}" />
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Classes="heading" Text="截图翻译" />
+                                        <TextBlock Classes="caption" Text="按下快捷键后，拖动框选屏幕上的文字。" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="plain link" Content="预览" Command="{Binding PreviewScreenshotPopupCommand}" />
+                                    <ToggleSwitch Grid.Column="3" Classes="mac" IsChecked="{Binding ScreenshotTranslateEnabled}" AutomationProperties.Name="启用截图翻译" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="settingsRow" Padding="0,12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="截图翻译快捷键" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Classes="input field" Width="146" TextAlignment="Center" IsReadOnly="True"
+                                             Text="{Binding ScreenshotShortcut, Mode=TwoWay}" AutomationProperties.Name="截图翻译快捷键" x:Name="ScreenshotShortcutField" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="settingsCard">
+                        <StackPanel>
+                            <Border Classes="settingsRow" Padding="0,13">
+                                <Grid ColumnDefinitions="22,*,Auto,68" ColumnSpacing="9">
+                                    <Path Classes="glyph accent" Width="18" Height="18" Data="{StaticResource IconSelection}" />
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock Classes="heading" Text="划词翻译" />
+                                        <TextBlock Classes="caption" Text="在其他应用中选中文字，再按快捷键取词或翻译整段。" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="plain link" Content="预览" Command="{Binding PreviewSelectionPopupCommand}" />
+                                    <ToggleSwitch Grid.Column="3" Classes="mac" IsChecked="{Binding SelectionTranslateEnabled}" AutomationProperties.Name="启用划词翻译" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="settingsRow" Padding="0,12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="划词翻译快捷键" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="1" Classes="input field" Width="146" TextAlignment="Center" IsReadOnly="True"
+                                             Text="{Binding SelectionShortcut, Mode=TwoWay}" AutomationProperties.Name="划词翻译快捷键" x:Name="SelectionShortcutField" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Spacing="7">
+                        <TextBlock Classes="heading" Text="翻译结果" />
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow" Padding="0,10">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="5">
+                                        <TextBlock Text="在浮窗中显示译文" VerticalAlignment="Center" />
+                                        <ToggleSwitch Grid.Column="1" Classes="mac" IsChecked="{Binding ShowResultInPopup}" AutomationProperties.Name="在浮窗中显示译文" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="caption" Text="使用当前目标语言。点击浮窗右上角的打开按钮，可在主窗口继续翻译。" TextWrapping="Wrap" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Spacing="7" IsVisible="{Binding IsMacOS}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="heading" Text="系统权限" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="plain link" Content="刷新状态" FontSize="12" Command="{Binding RefreshMacPermissionsCommand}" />
+                        </Grid>
+                        <Border Classes="settingsCard">
+                            <StackPanel>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="录屏与系统录音" />
+                                            <TextBlock Classes="caption" Text="截图翻译识别屏幕窗口文字所需" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="caption" Classes.positive="{Binding HasScreenRecordingPermission}"
+                                                   Text="{Binding ScreenRecordingStatusText}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="plain secondary" Content="前往授权"
+                                                IsVisible="{Binding !HasScreenRecordingPermission}"
+                                                Command="{Binding OpenScreenRecordingPermissionCommand}" />
+                                    </Grid>
+                                </Border>
+                                <Border Classes="settingsRow">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="辅助功能" />
+                                            <TextBlock Classes="caption" Text="划词翻译读取选中文本所需" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="caption" Classes.positive="{Binding HasAccessibilityPermission}"
+                                                   Text="{Binding AccessibilityStatusText}" VerticalAlignment="Center" />
+                                        <Button Grid.Column="2" Classes="plain secondary" Content="前往授权"
+                                                IsVisible="{Binding !HasAccessibilityPermission}"
+                                                Command="{Binding OpenAccessibilityPermissionCommand}" />
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="点击快捷键框后按下新的组合键。关闭对应功能会释放快捷键。" TextWrapping="Wrap" />
+                </StackPanel>
+            </Panel>
+        </ScrollViewer>
+    </Grid>
+</Window>

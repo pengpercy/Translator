@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#E7ECF4" />
+            <SolidColorBrush x:Key="WindowsSidebarBrush" Color="#E8EFF7" />
+            <SolidColorBrush x:Key="LinuxSidebarBrush" Color="#EBEDF1" />
+            <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#F6F7F9" />
+            <SolidColorBrush x:Key="ToolbarBrush" Color="#F5F6F8" />
+            <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#F2F2F4" />
+            <SolidColorBrush x:Key="CardBrush" Color="#F9F9FA" />
+            <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SearchBrush" Color="#110F1930" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#140F1930" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#220F1930" />
+            <SolidColorBrush x:Key="BorderBrush" Color="#DEDFE4" />
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#E6E6E9" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1D1D1F" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#626570" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#0068C9" />
+            <SolidColorBrush x:Key="ActionBrush" Color="#0075ED" />
+            <SolidColorBrush x:Key="ActionHoverBrush" Color="#0067D4" />
+            <SolidColorBrush x:Key="ActionPressedBrush" Color="#005ABF" />
+            <SolidColorBrush x:Key="ActionTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SelectionBrush" Color="#0075ED" />
+            <SolidColorBrush x:Key="SelectionTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SelectionSecondaryBrush" Color="#E6F2FF" />
+            <SolidColorBrush x:Key="SegmentTrackBrush" Color="#120F1930" />
+            <SolidColorBrush x:Key="SegmentSelectedBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ToggleOffBrush" Color="#BFC0C5" />
+            <SolidColorBrush x:Key="FavoriteBrush" Color="#E99611" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#B52822" />
+            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#FCEBE9" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="#258044" />
+            <SolidColorBrush x:Key="PopupBorderBrush" Color="#D9DADF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1F2023" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#252A34" />
+            <SolidColorBrush x:Key="WindowsSidebarBrush" Color="#272B35" />
+            <SolidColorBrush x:Key="LinuxSidebarBrush" Color="#282B32" />
+            <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#25262A" />
+            <SolidColorBrush x:Key="ToolbarBrush" Color="#27282C" />
+            <SolidColorBrush x:Key="SettingsBackgroundBrush" Color="#242528" />
+            <SolidColorBrush x:Key="CardBrush" Color="#2C2D31" />
+            <SolidColorBrush x:Key="FieldBrush" Color="#34353B" />
+            <SolidColorBrush x:Key="SearchBrush" Color="#464A53" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#20FFFFFF" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#2CFFFFFF" />
+            <SolidColorBrush x:Key="BorderBrush" Color="#3C3E44" />
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#3A3B40" />
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A5A7B0" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#66B5FF" />
+            <SolidColorBrush x:Key="ActionBrush" Color="#006BCF" />
+            <SolidColorBrush x:Key="ActionHoverBrush" Color="#087BE9" />
+            <SolidColorBrush x:Key="ActionPressedBrush" Color="#0059B3" />
+            <SolidColorBrush x:Key="ActionTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SelectionBrush" Color="#0A64BE" />
+            <SolidColorBrush x:Key="SelectionTextBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SelectionSecondaryBrush" Color="#DCEEFF" />
+            <SolidColorBrush x:Key="SegmentTrackBrush" Color="#38393D" />
+            <SolidColorBrush x:Key="SegmentSelectedBrush" Color="#58595F" />
+            <SolidColorBrush x:Key="ToggleOffBrush" Color="#505259" />
+            <SolidColorBrush x:Key="FavoriteBrush" Color="#FFB522" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#FF8E87" />
+            <SolidColorBrush x:Key="DangerSurfaceBrush" Color="#492C2D" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="#76CF92" />
+            <SolidColorBrush x:Key="PopupBorderBrush" Color="#45464D" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

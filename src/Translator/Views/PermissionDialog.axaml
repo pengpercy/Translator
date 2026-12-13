@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Translator.Views.PermissionDialog"
+        Classes="translator"
+        Title="需要系统权限"
+        Width="410" SizeToContent="Height"
+        CanResize="False" CanMaximize="False" CanMinimize="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="36"
+        WindowDecorations="Full"
+        Background="{DynamicResource SettingsBackgroundBrush}">
+    <StackPanel Margin="24,40,24,22" Spacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Width="38" Height="38" CornerRadius="9" Background="{DynamicResource HoverBrush}" VerticalAlignment="Top">
+                <Path x:Name="PermissionIcon" Classes="glyph accent" Width="20" Height="20"
+                      Data="{StaticResource IconScreenshot}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Spacing="6" Width="310">
+                <TextBlock x:Name="TitleText" Classes="heading" FontSize="15" TextWrapping="Wrap" />
+                <TextBlock x:Name="DetailText" Classes="muted" FontSize="12.5" LineHeight="19" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+        <Border Classes="settingsCard" Padding="12,10">
+            <TextBlock x:Name="HintText" Classes="caption" LineHeight="18" TextWrapping="Wrap" />
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+            <Button Classes="plain secondary" Content="稍后再说" Click="OnCancelClick" />
+            <Button Classes="plain primary" Content="前往系统设置" Click="OnOpenSettingsClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

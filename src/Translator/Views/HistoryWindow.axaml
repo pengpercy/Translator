@@ -1,0 +1,299 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Translator.ViewModels"
+        xmlns:models="using:Translator.Core.Models"
+        xmlns:views="using:Translator.Views"
+        xmlns:conv="using:Translator.Converters"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Translator.Views.HistoryWindow" x:DataType="vm:HistoryWindowViewModel"
+        Classes="translator" Title="历史记录" Width="900" Height="600" MinWidth="740" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="44" WindowDecorations="Full"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="MinimizeButton, MaximizeButton, CloseButton"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Window.Styles>
+        <Style Selector="Grid.historyToolbar.windows">
+            <Setter Property="Margin" Value="0,0,140,0" />
+        </Style>
+        <Style Selector="Grid.historyToolbar.linux:not(.left)">
+            <Setter Property="Margin" Value="0,0,105,0" />
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="44,*">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" MinWidth="220" MaxWidth="420" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*" MinWidth="380" />
+        </Grid.ColumnDefinitions>
+        <Border Grid.ColumnSpan="3" Background="{DynamicResource ToolbarBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,0,1" chrome:WindowDecorationProperties.ElementRole="TitleBar" PointerPressed="DragTitleBar" />
+        <Grid Grid.ColumnSpan="3" ColumnDefinitions="Auto,*,Auto" Classes="historyToolbar" Classes.windows="{Binding IsWindows}"
+              Classes.linux="{Binding IsLinux}" Classes.left="{Binding ButtonsOnLeft}">
+            <StackPanel Orientation="Horizontal" Spacing="9" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <Border Width="{Binding LeftCaptionInset}" IsVisible="{Binding ButtonsOnLeft}" />
+                <TextBlock Text="历史记录" Classes="heading" FontSize="15" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding TotalCountText}" Classes="caption" VerticalAlignment="Center" />
+            </StackPanel>
+            <Grid Grid.Column="1" MaxWidth="274" Margin="8,0" VerticalAlignment="Center">
+                <TextBox Classes="input search" Text="{Binding SearchText}" PlaceholderText="搜索原文或译文" Height="26" AutomationProperties.Name="搜索原文或译文" />
+                <Path Classes="glyph searchIcon" Data="{StaticResource IconSearch}" HorizontalAlignment="Left" Margin="9,0,0,0" />
+            </Grid>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,16,0">
+                <Button Classes="plain" Command="{Binding ExportCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path Classes="glyph ink" Data="{StaticResource IconExport}" />
+                        <TextBlock Text="导出" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="plain" Classes.accent="{Binding IsSelectionMode}" Classes.link="{Binding IsSelectionMode}" Command="{Binding ToggleSelectionModeCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path Classes="glyph ink" Data="{StaticResource IconChecklist}" />
+                        <TextBlock Text="选择" IsVisible="{Binding !IsSelectionMode}" VerticalAlignment="Center" />
+                        <TextBlock Text="完成" IsVisible="{Binding IsSelectionMode}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="plain danger" Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding IsSelectionMode}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Classes="glyph" Data="{StaticResource IconTrash}" />
+                        <TextBlock Text="{Binding SelectedCount, StringFormat='删除（{0}）'}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource SidebarBackgroundBrush}">
+            <Grid RowDefinitions="52,*">
+                <Border Classes="segmentTrack" Margin="12,0">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="2">
+                        <Button Classes="plain segment" Classes.active="{Binding !FavoritesOnly}" Content="全部记录" Command="{Binding SetFilterAllCommand}" />
+                        <Button Grid.Column="1" Classes="plain segment" Classes.active="{Binding FavoritesOnly}" Content="收藏" Command="{Binding SetFilterFavoritesCommand}" />
+                    </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" Margin="8,0,8,8" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Groups}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HistoryGroupViewModel">
+                                <StackPanel>
+                                    <TextBlock Classes="caption" Text="{Binding Title}" Margin="10,6,0,7" />
+                                    <ItemsControl ItemsSource="{Binding Items}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HistoryItemViewModel">
+                                                <Button Classes="plain recent" Command="{Binding $parent[views:HistoryWindow].DataContext.SelectItemCommand}"
+                                                        CommandParameter="{Binding}" Margin="0,0,0,4">
+                                                    <Classes.active>
+                                                        <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
+                                                            <Binding Path="$parent[views:HistoryWindow].DataContext.SelectedItem" />
+                                                            <Binding />
+                                                        </MultiBinding>
+                                                    </Classes.active>
+                                                    <Button.IsVisible>
+                                                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                                            <Binding Path="!$parent[views:HistoryWindow].DataContext.FavoritesOnly" />
+                                                            <Binding Path="IsFavorite" />
+                                                        </MultiBinding>
+                                                    </Button.IsVisible>
+                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="7">
+                                                        <CheckBox IsVisible="{Binding $parent[views:HistoryWindow].DataContext.IsSelectionMode}"
+                                                                  IsChecked="{Binding IsSelected, Mode=OneWay}" IsHitTestVisible="False" Focusable="False"
+                                                                  Padding="0" MinWidth="20" VerticalAlignment="Center" />
+                                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                            <TextBlock Classes="heading ellipsis" Text="{Binding PreviewTitle}" />
+                                                            <TextBlock Classes="caption ellipsis" Text="{Binding PreviewSubtitle}" />
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                                                            <TextBlock Classes="caption" Text="{Binding TimeDisplay}" HorizontalAlignment="Right" />
+                                                            <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" HorizontalAlignment="Right" />
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <GridSplitter Grid.Row="1" Grid.Column="1" Classes="splitCol" />
+
+        <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,*,50" IsVisible="{Binding HasSelectedItem}">
+            <Grid ColumnDefinitions="*,Auto" Margin="27,19,27,14">
+                <StackPanel Spacing="6" IsVisible="{Binding ShowSentenceDetail}">
+                    <TextBlock Classes="heading" FontSize="17" Text="{Binding SelectedItem?.LanguagePairDisplay}" />
+                    <StackPanel Orientation="Horizontal" Spacing="11">
+                        <TextBlock Classes="caption" Text="{Binding SelectedItem?.DateTimeDisplay}" />
+                        <TextBlock Classes="caption" Text="·" />
+                        <TextBlock Classes="caption" Text="{Binding SelectedItem?.ModelName}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="11" Margin="0,11,0,12" IsVisible="{Binding ShowWordDetail}">
+                    <TextBlock Classes="caption" Text="{Binding SelectedItem?.ModeDisplay}" />
+                    <TextBlock Classes="caption" Text="·" />
+                    <TextBlock Classes="caption" Text="{Binding SelectedItem?.LanguagePairDisplay}" />
+                    <TextBlock Classes="caption" Text="·" />
+                    <TextBlock Classes="caption" Text="{Binding SelectedItem?.DateTimeDisplay}" />
+                    <TextBlock Classes="caption" Text="·" />
+                    <TextBlock Classes="caption" Text="{Binding SelectedItem?.ModelName}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14" IsVisible="{Binding ShowSentenceDetail}" VerticalAlignment="Top">
+                    <Button Classes="plain icon" Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="收藏记录" AutomationProperties.Name="收藏记录">
+                        <Panel>
+                            <Path Classes="glyph" Data="{StaticResource IconStar}" IsVisible="{Binding !SelectedItem?.IsFavorite}" />
+                            <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding SelectedItem?.IsFavorite}" />
+                        </Panel>
+                    </Button>
+                    <Button Classes="plain icon" Command="{Binding DeleteCurrentCommand}" ToolTip.Tip="删除记录" AutomationProperties.Name="删除记录">
+                        <Path Classes="glyph" Data="{StaticResource IconTrash}" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="1" Margin="27,0" IsVisible="{Binding ShowSentenceDetail}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="0.86*" MinHeight="110" />
+                    <RowDefinition Height="1" />
+                    <RowDefinition Height="1.14*" MinHeight="110" />
+                </Grid.RowDefinitions>
+                <Grid RowDefinitions="1,48,*">
+                    <Border Classes="hairline" />
+                    <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="heading muted" Text="原文" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsSpeakingSource}" VerticalAlignment="Center">
+                                <TextBlock Classes="caption accent" Text="{Binding AudioStatusText}" VerticalAlignment="Center" />
+                                <ProgressBar Classes="audio" Width="114" Maximum="1" Value="{Binding AudioProgress, Mode=OneWay}" />
+                            </StackPanel>
+                            <Button Classes="plain icon" IsVisible="{Binding !IsSpeakingSource}" Command="{Binding SpeakSourceCommand}" ToolTip.Tip="朗读原文" AutomationProperties.Name="朗读原文">
+                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                            </Button>
+                            <Button Classes="plain icon stopAudio" IsVisible="{Binding IsSpeakingSource}" Command="{Binding StopAudioCommand}" ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
+                                <Path Classes="glyph" Data="{StaticResource IconStop}" />
+                            </Button>
+                            <Button Classes="plain icon" Command="{Binding CopySourceCommand}" ToolTip.Tip="复制原文" AutomationProperties.Name="复制原文">
+                                <Path Classes="glyph" Data="{StaticResource IconCopy}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <TextBox Grid.Row="2" Classes="input editor" IsReadOnly="True" Text="{Binding SelectedItem?.SourceText, Mode=OneWay}"
+                             FontSize="16" LineHeight="26" Margin="0,2,0,12" AutomationProperties.Name="原文" />
+                </Grid>
+                <GridSplitter Grid.Row="1" Classes="splitRow" />
+                <Grid Grid.Row="2" RowDefinitions="48,*">
+                    <TextBlock Classes="heading muted" Text="译文" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsSpeakingTarget}" VerticalAlignment="Center">
+                            <TextBlock Classes="caption accent" Text="{Binding AudioStatusText}" VerticalAlignment="Center" />
+                            <ProgressBar Classes="audio" Width="114" Maximum="1" Value="{Binding AudioProgress, Mode=OneWay}" />
+                        </StackPanel>
+                        <Button Classes="plain icon" IsVisible="{Binding !IsSpeakingTarget}" Command="{Binding SpeakTargetCommand}" ToolTip.Tip="朗读译文" AutomationProperties.Name="朗读译文">
+                            <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                        </Button>
+                        <Button Classes="plain icon stopAudio" IsVisible="{Binding IsSpeakingTarget}" Command="{Binding StopAudioCommand}" ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
+                            <Path Classes="glyph" Data="{StaticResource IconStop}" />
+                        </Button>
+                        <Button Classes="plain icon" Command="{Binding CopyTargetCommand}" ToolTip.Tip="复制译文" AutomationProperties.Name="复制译文">
+                            <Path Classes="glyph" Data="{StaticResource IconCopy}" />
+                        </Button>
+                    </StackPanel>
+                    <TextBox Grid.Row="1" Classes="input editor" IsReadOnly="True" Text="{Binding SelectedItem?.TranslatedText, Mode=OneWay}"
+                             FontSize="16" LineHeight="29" Margin="0,2,0,12" AutomationProperties.Name="译文" />
+                </Grid>
+            </Grid>
+
+            <ScrollViewer Grid.Row="1" IsVisible="{Binding ShowWordDetail}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="27,10,27,19" Spacing="15">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding SelectedItem?.WordEntry?.Word}" FontSize="26" FontWeight="Bold" VerticalAlignment="Center" />
+                            <TextBlock Classes="muted" Text="{Binding SelectedItem?.WordEntry?.LanguageLabel}" VerticalAlignment="Center" />
+                            <TextBlock Classes="muted" Text="{Binding SelectedItem?.WordEntry?.Phonetic}" FontSize="15" VerticalAlignment="Center" />
+                            <Button Classes="plain icon accent" Command="{Binding SpeakSourceCommand}" IsVisible="{Binding !IsSpeakingSource}"
+                                    ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
+                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                            </Button>
+                            <Button Classes="plain icon accent" Command="{Binding StopAudioCommand}" IsVisible="{Binding IsSpeakingSource}"
+                                    ToolTip.Tip="停止朗读" AutomationProperties.Name="停止朗读">
+                                <Path Classes="glyph" Data="{StaticResource IconStop}" />
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <Button Classes="plain icon" Command="{Binding CopyTargetCommand}" ToolTip.Tip="复制词义" AutomationProperties.Name="复制词义">
+                                <Path Classes="glyph" Data="{StaticResource IconCopy}" />
+                            </Button>
+                            <Button Classes="plain icon" Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="收藏词条" AutomationProperties.Name="收藏词条">
+                                <Panel>
+                                    <Path Classes="glyph" Data="{StaticResource IconStar}" IsVisible="{Binding !SelectedItem?.IsFavorite}" />
+                                    <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding SelectedItem?.IsFavorite}" />
+                                </Panel>
+                            </Button>
+                            <Button Classes="plain icon" Command="{Binding DeleteCurrentCommand}" ToolTip.Tip="删除记录" AutomationProperties.Name="删除记录">
+                                <Path Classes="glyph" Data="{StaticResource IconTrash}" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding SelectedItem?.WordEntry?.Senses}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:WordSense">
+                                <Grid ColumnDefinitions="30,*" Margin="0,0,0,4">
+                                    <TextBlock Classes="accent heading" Text="{Binding PartOfSpeech}" />
+                                    <TextBlock Grid.Column="1" Classes="heading" FontSize="15" Text="{Binding Meaning}" TextWrapping="Wrap" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="hairline" />
+                    <TextBlock Classes="heading" FontSize="14" Text="双语例句" />
+                    <ItemsControl ItemsSource="{Binding SelectedItem?.WordEntry?.Examples}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:WordExample">
+                                <Grid ColumnDefinitions="23,*,Auto" Margin="0,0,0,12">
+                                    <TextBlock Classes="muted" Text="{Binding Index, StringFormat='{}{0}.'}" />
+                                    <StackPanel Grid.Column="1" Spacing="4">
+                                        <TextBlock FontSize="14" Text="{Binding Sentence}" TextWrapping="Wrap" />
+                                        <TextBlock Classes="muted" Text="{Binding Translation}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <Button Grid.Column="2" Classes="plain icon" Command="{Binding $parent[views:HistoryWindow].DataContext.SpeakExampleCommand}"
+                                            CommandParameter="{Binding Sentence}" ToolTip.Tip="朗读例句" AutomationProperties.Name="朗读例句">
+                                        <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                    </Button>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Classes="hairline" />
+                    <Grid ColumnDefinitions="50,*">
+                        <TextBlock Classes="heading" Text="词源" />
+                        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding SelectedItem?.WordEntry?.Etymology}" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" Margin="-7,10,0,0">
+                        <Button Classes="plain link accent" Command="{Binding SpeakTargetCommand}" IsVisible="{Binding !IsSpeakingTarget}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="glyph" Data="{StaticResource IconSpeaker}" />
+                                <TextBlock Text="朗读中文释义" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Classes="plain link accent" Command="{Binding StopAudioCommand}" IsVisible="{Binding IsSpeakingTarget}">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="glyph" Data="{StaticResource IconStop}" />
+                                <TextBlock Text="停止朗读" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" IsVisible="{Binding IsSpeakingTarget}" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                            <TextBlock Classes="caption accent" Text="{Binding AudioStatusText}" VerticalAlignment="Center" />
+                            <ProgressBar Classes="audio" Width="114" Maximum="1" Value="{Binding AudioProgress, Mode=OneWay}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="27,0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="caption" Text="已保存到本机" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="plain primary" MinWidth="120" Content="在翻译中打开" Command="{Binding OpenInMainWindowCommand}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

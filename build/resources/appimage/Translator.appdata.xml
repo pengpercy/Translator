@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>com.Translator.app</id>
+	<metadata_license>MIT</metadata_license>
+	<project_license>MIT</project_license>
+	<name>Translator</name>
+	<summary>Cross-Platform AI Translation Tool</summary>
+	<description>
+		<p>Native macOS-style cross-platform AI translation desktop application supporting language detection, dictionary word mode, multiple LLM modes, and local SQLite translation history.</p>
+	</description>
+	<url type="homepage">https://github.com/pengpercy/Translator</url>
+	<launchable type="desktop-id">com.Translator.app.desktop</launchable>
+</component>

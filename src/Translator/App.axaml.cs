@@ -1,0 +1,72 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
+using Translator.Helpers;
+using Translator.Services;
+using Translator.ViewModels;
+using Translator.Views;
+
+namespace Translator;
+
+public partial class App : Application
+{
+    internal static SingleInstanceService? SingleInstance { get; set; }
+    internal Win32PlatformOptions? WindowsOptions { get; init; }
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        if (DesktopWindowChrome.LinuxButtonSide is { } side)
+        {
+            var key = side == CaptionButtonSide.Left ? "LinuxCaptionOnLeft" : "LinuxCaptionOnRight";
+            Styles.Add((Styles)this.FindResource("LinuxWindowChromeStyles")!);
+            Styles.Add(new Style(selector => selector.Is<Window>())
+            {
+                Setters = { new Setter(Window.WindowDecorationsThemeProperty, this.FindResource(key)) }
+            });
+        }
+        else if (OperatingSystem.IsWindows())
+        {
+            Styles.Add((Styles)this.FindResource("WindowsCaptionStyles")!);
+        }
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        DesktopWindowChrome.AttachLinuxWindowChrome();
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var services = new AppServices();
+            var vm = new MainWindowViewModel(services);
+            DataContext = vm;
+
+            var mainWindow = new MainWindow
+            {
+                DataContext = vm
+            };
+            desktop.MainWindow = mainWindow;
+
+            SingleInstance?.SetActivateHandler(() =>
+            {
+                if (mainWindow.WindowState == WindowState.Minimized)
+                    mainWindow.WindowState = WindowState.Normal;
+                if (!mainWindow.IsVisible)
+                    mainWindow.Show();
+                mainWindow.Activate();
+            });
+
+            desktop.Exit += (_, _) =>
+            {
+                vm.Dispose();
+                services.Dispose();
+                SingleInstance?.Dispose();
+                SingleInstance = null;
+            };
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}

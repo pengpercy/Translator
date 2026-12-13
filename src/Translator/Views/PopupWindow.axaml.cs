@@ -1,5 +1,6 @@
 using Avalonia.Animation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Translator.Helpers;
 using Translator.ViewModels;
 
@@ -24,5 +25,14 @@ public partial class PopupWindow : Window
             if (DataContext is PopupWindowViewModel viewModel)
                 viewModel.CloseRequested ??= Close;
         };
+    }
+
+    private void DragTitleBar(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.ClickCount != 1 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        BeginMoveDrag(e);
+        e.Handled = true;
     }
 }

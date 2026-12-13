@@ -16,7 +16,10 @@ public sealed partial class PopupWindowViewModel : ObservableObject
     private string _detectedLangCode = "en";
     private string _targetLangCode = "zh-Hans";
 
-    [ObservableProperty] private bool _isSelectionPopup;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSourceSection))]
+    private bool _isSelectionPopup;
+
     [ObservableProperty] private string _popupKindTitle = "划词翻译";
     [ObservableProperty] private string _languagePairText = "英语 → 简体中文";
     [ObservableProperty] private bool _isWordMode = true;
@@ -26,10 +29,16 @@ public sealed partial class PopupWindowViewModel : ObservableObject
     [ObservableProperty] private string _definition = "探索，探寻；游览，探访";
     [ObservableProperty] private string _contextExplanation = "在这句话里，explore 指走走看看，了解一座城市。";
     [ObservableProperty] private string _translatedText = string.Empty;
-    [ObservableProperty] private string _sourceText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowSourceSection))]
+    private string _sourceText = string.Empty;
+
     [ObservableProperty] private bool _isTranslating;
     [ObservableProperty] private bool _isFavorite;
     [ObservableProperty] private string _saveStatusText = "已保存到本机";
+
+    public bool ShowSourceSection => !IsSelectionPopup && !string.IsNullOrWhiteSpace(SourceText);
 
     public Action? OpenInMainWindowRequested { get; set; }
     public Action? CloseRequested { get; set; }
@@ -137,6 +146,9 @@ public sealed partial class PopupWindowViewModel : ObservableObject
         var lang = IsWordMode ? _detectedLangCode : _targetLangCode;
         await _services.Speech.SpeakAsync(text, lang);
     }
+
+    [RelayCommand]
+    private Task CopySourceAsync() => AppServices.CopyTextAsync(SourceText);
 
     [RelayCommand]
     private Task CopyAsync() => AppServices.CopyTextAsync(IsWordMode ? Definition : TranslatedText);

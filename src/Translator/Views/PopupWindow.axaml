@@ -2,77 +2,122 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Translator.ViewModels"
         x:Class="Translator.Views.PopupWindow" x:DataType="vm:PopupWindowViewModel"
-        Classes="translator" Title="Translator" Width="440" SizeToContent="Height"
+        Classes="translator" Title="Translator" Width="376" SizeToContent="Height"
         CanResize="False" CanMaximize="False" CanMinimize="False" ShowInTaskbar="False"
-        WindowDecorations="None" Topmost="True" WindowStartupLocation="CenterOwner"
+        WindowDecorations="None" Topmost="True" WindowStartupLocation="CenterScreen"
         TransparencyLevelHint="Transparent" Background="Transparent"
         TransparencyBackgroundFallback="{DynamicResource SurfaceMutedBrush}">
     <Window.KeyBindings>
         <KeyBinding Gesture="Escape" Command="{Binding CloseCommand}" />
     </Window.KeyBindings>
-    <Border Margin="7" CornerRadius="11" Background="{DynamicResource SurfaceMutedBrush}" BorderThickness="1"
-            BorderBrush="{DynamicResource PopupBorderBrush}" BoxShadow="0 3 7 0 #38000000">
-        <Grid RowDefinitions="36,Auto,36">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}" Padding="13,0,9,0">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Path Classes="glyph accent" Data="{StaticResource IconSelection}" IsVisible="{Binding IsSelectionPopup}" />
-                        <Path Classes="glyph accent" Data="{StaticResource IconScreenshot}" IsVisible="{Binding !IsSelectionPopup}" />
-                        <TextBlock Classes="heading" Text="{Binding PopupKindTitle}" VerticalAlignment="Center" />
-                        <TextBlock Classes="caption" Text="{Binding LanguagePairText}" VerticalAlignment="Center" Margin="9,0,0,0" />
+    <Window.Styles>
+        <Style Selector="Button.popupIcon">
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="Button.popupMiniIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="Path.popupGlyph">
+            <Setter Property="Width" Value="13" />
+            <Setter Property="Height" Value="13" />
+            <Setter Property="StrokeThickness" Value="1.35" />
+        </Style>
+        <Style Selector="Path.popupGlyph.speaker">
+            <Setter Property="Width" Value="13.5" />
+            <Setter Property="Height" Value="11" />
+        </Style>
+    </Window.Styles>
+    <Border Margin="8" CornerRadius="10" Background="{DynamicResource SurfaceMutedBrush}" BorderThickness="1"
+            BorderBrush="{DynamicResource PopupBorderBrush}" BoxShadow="0 4 14 0 #32000000">
+        <Grid RowDefinitions="32,Auto,30">
+            <Border Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource BorderBrush}"
+                    Padding="11,0,7,0" PointerPressed="DragTitleBar">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Path Classes="glyph popupGlyph accent" Data="{StaticResource IconSelection}" IsVisible="{Binding IsSelectionPopup}" />
+                        <Path Classes="glyph popupGlyph accent" Data="{StaticResource IconScreenshot}" IsVisible="{Binding !IsSelectionPopup}" />
+                        <TextBlock Classes="heading" FontSize="12.5" Text="{Binding PopupKindTitle}" VerticalAlignment="Center" />
+                        <TextBlock Classes="caption" FontSize="11" Text="{Binding LanguagePairText}" VerticalAlignment="Center" Margin="4,0,0,0" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
-                        <Button Classes="plain icon" Command="{Binding OpenInMainWindowCommand}" ToolTip.Tip="在主窗口打开" AutomationProperties.Name="在主窗口打开">
-                            <Path Classes="glyph" Data="{StaticResource IconOpenWindow}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1">
+                        <Button Classes="plain popupIcon" Command="{Binding OpenInMainWindowCommand}" ToolTip.Tip="在主窗口打开" AutomationProperties.Name="在主窗口打开">
+                            <Path Classes="glyph popupGlyph" Data="{StaticResource IconOpenWindow}" />
                         </Button>
-                        <Button Classes="plain icon" Command="{Binding CloseCommand}" ToolTip.Tip="关闭" AutomationProperties.Name="关闭">
-                            <Path Classes="glyph" Data="{StaticResource IconClose}" Width="13" Height="13" />
+                        <Button Classes="plain popupIcon" Command="{Binding CloseCommand}" ToolTip.Tip="关闭" AutomationProperties.Name="关闭">
+                            <Path Classes="glyph popupGlyph" Data="{StaticResource IconClose}" Width="11" Height="11" />
                         </Button>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <ScrollViewer Grid.Row="1" MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
-                <Panel Margin="14,12,14,14">
-                    <StackPanel IsVisible="{Binding IsWordMode}" Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <TextBlock Text="{Binding WordText}" FontSize="22" FontWeight="Bold" VerticalAlignment="Center" />
-                            <TextBlock Classes="muted" Text="{Binding Phonetic}" VerticalAlignment="Center" />
-                            <Button Classes="plain icon accent" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
-                                <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
+            <ScrollViewer Grid.Row="1" MaxHeight="340" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="11,9,11,10" Spacing="8">
+                    <Border IsVisible="{Binding ShowSourceSection}"
+                            Background="{DynamicResource SurfaceBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="7" Padding="9,5,6,6">
+                        <StackPanel Spacing="3">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="caption" FontSize="10.5" Text="识别原文" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="plain popupMiniIcon" Command="{Binding CopySourceCommand}"
+                                        ToolTip.Tip="复制原文" AutomationProperties.Name="复制原文">
+                                    <Path Classes="glyph" Data="{StaticResource IconCopy}" Width="11.5" Height="11.5" StrokeThickness="1.35" />
+                                </Button>
+                            </Grid>
+                            <TextBox Classes="input editor" IsReadOnly="True" Text="{Binding SourceText, Mode=OneWay}"
+                                     TextWrapping="Wrap" FontSize="12" LineHeight="17.5" Padding="0" MinHeight="0"
+                                     MaxHeight="92" Foreground="{DynamicResource TextSecondaryBrush}"
+                                     AutomationProperties.Name="识别原文" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel IsVisible="{Binding IsWordMode}" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="{Binding WordText}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding Phonetic}" VerticalAlignment="Center" />
+                            <Button Classes="plain popupIcon accent" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读单词" AutomationProperties.Name="朗读单词">
+                                <Path Classes="glyph popupGlyph speaker" Data="{StaticResource IconSpeaker}" />
                             </Button>
                         </StackPanel>
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="13">
-                            <TextBlock Classes="muted" Text="{Binding PartOfSpeech}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Classes="heading" FontSize="15" Text="{Binding Definition}" TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock Classes="muted" FontSize="12" Text="{Binding PartOfSpeech}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Classes="heading" FontSize="13.5" Text="{Binding Definition}" TextWrapping="Wrap" />
                         </Grid>
-                        <TextBlock Text="{Binding ContextExplanation}" TextWrapping="Wrap" LineHeight="21" Margin="0,4,0,0" />
+                        <TextBlock FontSize="12.5" Text="{Binding ContextExplanation}" TextWrapping="Wrap" LineHeight="18.5" Margin="0,2,0,0" />
                     </StackPanel>
-                    <StackPanel IsVisible="{Binding !IsWordMode}" MinHeight="66" Spacing="10">
-                        <ProgressBar IsVisible="{Binding IsTranslating}" IsIndeterminate="True" Height="3" />
+
+                    <StackPanel IsVisible="{Binding !IsWordMode}" MinHeight="26" Spacing="6">
+                        <ProgressBar IsVisible="{Binding IsTranslating}" IsIndeterminate="True" Height="2" />
                         <TextBox Classes="input editor" IsReadOnly="True" Text="{Binding TranslatedText, Mode=OneWay}"
-                                 TextWrapping="Wrap" FontSize="14" LineHeight="22" AutomationProperties.Name="译文" />
+                                 TextWrapping="Wrap" FontSize="13" LineHeight="19.5" Padding="0" MinHeight="0"
+                                 AutomationProperties.Name="译文" />
                     </StackPanel>
-                </Panel>
+                </StackPanel>
             </ScrollViewer>
 
-            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="8,0,14,0">
+            <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="7,0,11,0">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Orientation="Horizontal" Spacing="1">
-                        <Button Classes="plain icon" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读" AutomationProperties.Name="朗读">
-                            <Path Classes="glyph speaker" Data="{StaticResource IconSpeaker}" />
+                        <Button Classes="plain popupIcon" Command="{Binding SpeakCommand}" ToolTip.Tip="朗读" AutomationProperties.Name="朗读">
+                            <Path Classes="glyph popupGlyph speaker" Data="{StaticResource IconSpeaker}" />
                         </Button>
-                        <Button Classes="plain icon" Command="{Binding CopyCommand}" ToolTip.Tip="复制" AutomationProperties.Name="复制">
-                            <Path Classes="glyph" Data="{StaticResource IconCopy}" />
+                        <Button Classes="plain popupIcon" Command="{Binding CopyCommand}" ToolTip.Tip="复制译文" AutomationProperties.Name="复制译文">
+                            <Path Classes="glyph popupGlyph" Data="{StaticResource IconCopy}" />
                         </Button>
-                        <Button Classes="plain icon" Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="收藏" AutomationProperties.Name="收藏">
+                        <Button Classes="plain popupIcon" Command="{Binding ToggleFavoriteCommand}" ToolTip.Tip="收藏" AutomationProperties.Name="收藏">
                             <Panel>
-                                <Path Classes="glyph" Data="{StaticResource IconStar}" IsVisible="{Binding !IsFavorite}" />
-                                <Path Classes="glyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" />
+                                <Path Classes="glyph popupGlyph" Data="{StaticResource IconStar}" IsVisible="{Binding !IsFavorite}" />
+                                <Path Classes="glyph popupGlyph favorite" Data="{StaticResource IconStarFilled}" IsVisible="{Binding IsFavorite}" />
                             </Panel>
                         </Button>
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Classes="caption" Text="{Binding SaveStatusText}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="caption" FontSize="11" Text="{Binding SaveStatusText}" VerticalAlignment="Center" />
                 </Grid>
             </Border>
         </Grid>

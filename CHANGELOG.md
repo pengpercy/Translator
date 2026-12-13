@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- Display extracted source text with a quick copy button inside the screenshot translation popup.
+- Refine screenshot and selection popup proportions with a slimmer width, tighter padding, balanced font sizes, compact action buttons, and draggable header.
+
 ## 0.1.3
 
 - Keep the app running in the system tray when closing the main window, destroying and recreating the window on demand while preserving translation state and global shortcuts.

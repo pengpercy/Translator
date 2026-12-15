@@ -198,8 +198,33 @@ public static class LanguageCatalog
         return "en";
     }
 
+    public static bool IsSameLanguageFamily(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b))
+            return false;
+
+        if (string.Equals(a, b, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (IsEnglishCode(a) && IsEnglishCode(b))
+            return true;
+
+        if (IsKoreanCode(a) && IsKoreanCode(b))
+            return true;
+
+        return false;
+    }
+
+    private static bool IsEnglishCode(string code) =>
+        string.Equals(code, "en", StringComparison.OrdinalIgnoreCase)
+        || code.StartsWith("en-", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsKoreanCode(string code) =>
+        string.Equals(code, "ko", StringComparison.OrdinalIgnoreCase)
+        || code.StartsWith("ko-", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
-    /// Exact port of NextAI Translator's pickTranslateAutoTargetLang.
+    /// Picks a target language that never translates a language into itself (or same language family).
     /// </summary>
     public static string PickTranslateAutoTargetLang(
         string sourceLang,
@@ -210,13 +235,13 @@ public static class LanguageCatalog
         if ((sourceLang is "zh-Hans" or "zh-Hant") && (defaultTarget is "zh-Hans" or "zh-Hant"))
             return "en";
 
-        if (!string.Equals(sourceLang, defaultTarget, StringComparison.Ordinal))
+        if (!IsSameLanguageFamily(sourceLang, defaultTarget))
             return defaultTarget;
 
         var writing = string.IsNullOrEmpty(writingTargetLanguage) ? "en" : writingTargetLanguage;
-        if (!string.Equals(writing, sourceLang, StringComparison.Ordinal))
+        if (!IsSameLanguageFamily(sourceLang, writing))
             return writing;
 
-        return "en";
+        return IsEnglishCode(sourceLang) ? "zh-Hans" : "en";
     }
 }

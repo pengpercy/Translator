@@ -78,6 +78,27 @@
         <Style Selector="Border.sidebar.windows">
             <Setter Property="Background" Value="{DynamicResource WindowsSidebarBrush}" />
         </Style>
+        <Style Selector="Border.inputPane">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Height" Duration="0:0:0.26" Easing="CubicEaseOut" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.inputPane.dragging, Border.inputPane.instant, Window.reducedMotion Border.inputPane">
+            <Setter Property="Transitions" Value="{x:Null}" />
+        </Style>
+        <Style Selector="Border.inputGrip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Height" Value="5" />
+            <Setter Property="Margin" Value="0,-2,0,-2" />
+            <Setter Property="Cursor" Value="SizeNorthSouth" />
+            <Setter Property="ZIndex" Value="10" />
+        </Style>
+        <Style Selector="Border.inputGrip:pointerover Border.inputGripLine, Border.inputGrip.dragging Border.inputGripLine">
+            <Setter Property="Height" Value="2" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
         <Style Selector="Border.sidebar.linux">
             <Setter Property="Background" Value="{DynamicResource LinuxSidebarBrush}" />
         </Style>
@@ -254,10 +275,11 @@
                     <TranslateTransform Y="0" />
                 </Grid.RenderTransform>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="{Binding ShowWordResult, Converter={x:Static conv:ViewConverters.InputPaneHeight}}" MinHeight="120" />
-                    <RowDefinition Height="1" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" MinHeight="140" />
                 </Grid.RowDefinitions>
+                <Border x:Name="InputPaneHost" Classes="inputPane" Height="260" MinHeight="164">
                 <Grid RowDefinitions="44,*,46" Margin="28,12,28,10">
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="6" Margin="-8,0,0,0" VerticalAlignment="Center">
@@ -281,12 +303,10 @@
                                                 <ItemsControl ItemsSource="{Binding FilteredSourceLanguages}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="models:LanguageItem">
-                                                            <Button Classes="plain langOption" Click="OnSourceLangItemClicked"
-                                                                    Command="{Binding $parent[views:MainWindow].DataContext.SelectSourceLanguageCommand}"
-                                                                    CommandParameter="{Binding}">
+                                                            <Button Classes="plain langOption" Click="OnSourceLangItemClicked">
                                                                 <Classes.active>
                                                                     <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                                        <Binding Path="$parent[views:MainWindow].DataContext.SelectedSourceLanguage" />
+                                                                        <Binding Path="$parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectedSourceLanguage" />
                                                                         <Binding />
                                                                     </MultiBinding>
                                                                 </Classes.active>
@@ -296,7 +316,7 @@
                                                                     <Path Grid.Column="2" Classes="glyph accent" Width="12" Height="12" Data="{StaticResource IconCheck}">
                                                                         <Path.IsVisible>
                                                                             <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                                                <Binding Path="$parent[views:MainWindow].DataContext.SelectedSourceLanguage" />
+                                                                                <Binding Path="$parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectedSourceLanguage" />
                                                                                 <Binding />
                                                                             </MultiBinding>
                                                                         </Path.IsVisible>
@@ -332,12 +352,10 @@
                                                 <ItemsControl ItemsSource="{Binding FilteredTargetLanguages}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate x:DataType="models:LanguageItem">
-                                                            <Button Classes="plain langOption" Click="OnTargetLangItemClicked"
-                                                                    Command="{Binding $parent[views:MainWindow].DataContext.SelectTargetLanguageCommand}"
-                                                                    CommandParameter="{Binding}">
+                                                            <Button Classes="plain langOption" Click="OnTargetLangItemClicked">
                                                                 <Classes.active>
                                                                     <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                                        <Binding Path="$parent[views:MainWindow].DataContext.SelectedTargetLanguage" />
+                                                                        <Binding Path="$parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectedTargetLanguage" />
                                                                         <Binding />
                                                                     </MultiBinding>
                                                                 </Classes.active>
@@ -347,7 +365,7 @@
                                                                     <Path Grid.Column="2" Classes="glyph accent" Width="12" Height="12" Data="{StaticResource IconCheck}">
                                                                         <Path.IsVisible>
                                                                             <MultiBinding Converter="{x:Static conv:ViewConverters.MatchesItem}">
-                                                                                <Binding Path="$parent[views:MainWindow].DataContext.SelectedTargetLanguage" />
+                                                                                <Binding Path="$parent[ItemsControl].((vm:MainWindowViewModel)DataContext).SelectedTargetLanguage" />
                                                                                 <Binding />
                                                                             </MultiBinding>
                                                                         </Path.IsVisible>
@@ -401,8 +419,12 @@
                         </StackPanel>
                     </Grid>
                 </Grid>
+                </Border>
 
-                <GridSplitter Grid.Row="1" Classes="splitRow" />
+                <Border x:Name="InputSplitter" Grid.Row="1" Classes="inputGrip"
+                        PointerPressed="StartInputResize" PointerMoved="MoveInputResize" PointerReleased="EndInputResize">
+                    <Border Classes="inputGripLine" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Center" IsHitTestVisible="False" />
+                </Border>
 
                 <Border Grid.Row="2" Background="{DynamicResource SurfaceMutedBrush}">
                     <Grid RowDefinitions="Auto,Auto,*">

@@ -192,14 +192,49 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         if (lang is null) return;
         SelectedSourceLanguage = lang;
         SourceLanguageSearch = string.Empty;
+
+        if (lang.Code != "auto" &&
+            SelectedTargetLanguage is not null &&
+            LanguageCatalog.IsSameLanguageFamily(lang.Code, SelectedTargetLanguage.Code))
+        {
+            SwitchTargetToDistinctLanguage(lang.Code);
+        }
     }
 
     [RelayCommand]
     private void SelectTargetLanguage(LanguageItem? lang)
     {
         if (lang is null) return;
+        var previousTarget = SelectedTargetLanguage;
         SelectedTargetLanguage = lang;
         TargetLanguageSearch = string.Empty;
+
+        if (SelectedSourceLanguage is { Code: not "auto" } src &&
+            LanguageCatalog.IsSameLanguageFamily(src.Code, lang.Code))
+        {
+            var swappedSource = previousTarget is not null && !LanguageCatalog.IsSameLanguageFamily(previousTarget.Code, lang.Code)
+                ? SourceLanguages.FirstOrDefault(l => l.Code == previousTarget.Code)
+                : null;
+            SelectedSourceLanguage = swappedSource ?? SourceLanguages.FirstOrDefault(l => l.Code == "auto");
+        }
+    }
+
+    private string PickDistinctTargetCode(string sourceCode, string? preferredTargetCode = null)
+    {
+        var defaultTarget = preferredTargetCode ?? _services?.Settings.DefaultTargetLang;
+        var writingTarget = _services?.Settings.WritingTargetLang;
+        var picked = LanguageCatalog.PickTranslateAutoTargetLang(sourceCode, defaultTarget, writingTarget);
+        if (LanguageCatalog.IsSameLanguageFamily(sourceCode, picked))
+            picked = LanguageCatalog.PickTranslateAutoTargetLang(sourceCode, _services?.Settings.DefaultTargetLang, writingTarget);
+        return picked;
+    }
+
+    private void SwitchTargetToDistinctLanguage(string sourceCode)
+    {
+        var targetCode = PickDistinctTargetCode(sourceCode, _services?.Settings.DefaultTargetLang);
+        var matching = TargetLanguages.FirstOrDefault(l => l.Code == targetCode);
+        if (matching is not null)
+            SelectedTargetLanguage = matching;
     }
 
     private void ApplySettingsFromStore()
@@ -441,6 +476,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 {
                     DetectedLanguageCode = detected;
                     DetectedLanguageName = display;
+                    if (IsAutoDetect &&
+                        SelectedMode == TranslateMode.Translate &&
+                        SelectedTargetLanguage is not null &&
+                        LanguageCatalog.IsSameLanguageFamily(detected, SelectedTargetLanguage.Code))
+                    {
+                        SwitchTargetToDistinctLanguage(detected);
+                    }
                 });
 
                 if (_services?.Settings.AutoTranslateOnInput == true)
@@ -590,12 +632,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             DetectedLanguageName = LanguageCatalog.GetDisplayName(detectedCode);
 
             var targetCode = SelectedTargetLanguage?.Code ?? _services.Settings.DefaultTargetLang;
-            if (SelectedMode == TranslateMode.Translate && sourceCode == "auto")
+            if (SelectedMode == TranslateMode.Translate &&
+                (sourceCode == "auto" || LanguageCatalog.IsSameLanguageFamily(detectedCode, targetCode)))
             {
-                var autoTarget = LanguageCatalog.PickTranslateAutoTargetLang(
-                    detectedCode,
-                    targetCode,
-                    _services.Settings.WritingTargetLang);
+                var preferred = LanguageCatalog.IsSameLanguageFamily(detectedCode, targetCode)
+                    ? _services.Settings.DefaultTargetLang
+                    : targetCode;
+                var autoTarget = PickDistinctTargetCode(detectedCode, preferred);
                 if (!string.Equals(autoTarget, targetCode, StringComparison.Ordinal))
                 {
                     targetCode = autoTarget;

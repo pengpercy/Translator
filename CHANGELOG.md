@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6
+
+- Prevent translating a language into itself (e.g. English to English) by automatically selecting a distinct target language during detection, manual selection, and translation.
+- Fix source and target language picker popovers so manually selecting languages and active checkmarks work reliably.
+- Animate input pane height transitions smoothly when displaying word dictionary results while keeping source text clearly visible throughout translation.
+
 ## 0.1.5
 
 - Align the left sidebar scrollbar flush against the vertical divider in both the main window and history window.

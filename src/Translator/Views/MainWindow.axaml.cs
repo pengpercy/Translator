@@ -22,6 +22,10 @@ public partial class MainWindow : Window
     private bool _isResizingSidebar;
     private double _sidebarResizeStartX;
     private double _sidebarResizeStartWidth;
+    private bool _isResizingInput;
+    private double _inputResizeStartY;
+    private double _inputResizeStartHeight;
+    private double _inputPaneRatio = 0.46;
     private bool _modePillInitialized;
     private bool _sidebarPillInitialized;
 
@@ -56,6 +60,7 @@ public partial class MainWindow : Window
             {
                 UpdateModeSegmentPill(animate: false);
                 UpdateSidebarSelectionPill(animate: false);
+                UpdateInputPaneHeight(animate: false);
             }, DispatcherPriority.Loaded);
         };
 
@@ -63,6 +68,13 @@ public partial class MainWindow : Window
         {
             UpdateModeSegmentPill(animate: false);
             UpdateSidebarSelectionPill(animate: false);
+            UpdateInputPaneHeight(animate: false);
+        };
+
+        WorkspaceHost.SizeChanged += (_, _) =>
+        {
+            if (!_isResizingInput)
+                UpdateInputPaneHeight(animate: false);
         };
 
         Closing += (_, _) =>
@@ -99,6 +111,37 @@ public partial class MainWindow : Window
                 UpdateSidebarSelectionPill(animate: !MotionPreferences.PreferReducedMotion);
                 PlayWorkspaceSlideIn();
             }, DispatcherPriority.Loaded);
+        }
+        else if (e.PropertyName == nameof(MainWindowViewModel.ShowWordResult))
+        {
+            UpdateInputPaneHeight(animate: !MotionPreferences.PreferReducedMotion);
+        }
+    }
+
+    private void UpdateInputPaneHeight(bool animate)
+    {
+        var totalHeight = WorkspaceHost.Bounds.Height;
+        if (totalHeight <= 0)
+            totalHeight = Math.Max(420, Height - 80);
+
+        const double minInput = 164;
+        const double compactInput = 172;
+        const double minResult = 140;
+        var maxInput = Math.Max(minInput, totalHeight - minResult - 2);
+        var targetHeight = _observedVm?.ShowWordResult == true
+            ? Math.Clamp(compactInput, minInput, maxInput)
+            : Math.Clamp(totalHeight * _inputPaneRatio, minInput, maxInput);
+
+        if (!animate)
+        {
+            InputPaneHost.Classes.Add("instant");
+            InputPaneHost.Height = Math.Round(targetHeight);
+            Dispatcher.UIThread.Post(() => InputPaneHost.Classes.Remove("instant"), DispatcherPriority.Render);
+        }
+        else
+        {
+            InputPaneHost.Classes.Remove("instant");
+            InputPaneHost.Height = Math.Round(targetHeight);
         }
     }
 
@@ -243,11 +286,60 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(() => TargetLangSearchBox.Focus(), DispatcherPriority.Input);
     }
 
-    private void OnSourceLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+    private void OnSourceLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: LanguageItem lang } && DataContext is MainWindowViewModel vm)
+            vm.SelectSourceLanguageCommand.Execute(lang);
         SourceLangButton.Flyout?.Hide();
+    }
 
-    private void OnTargetLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+    private void OnTargetLangItemClicked(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: LanguageItem lang } && DataContext is MainWindowViewModel vm)
+            vm.SelectTargetLanguageCommand.Execute(lang);
         TargetLangButton.Flyout?.Hide();
+    }
+
+    private void StartInputResize(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
+        _isResizingInput = true;
+        _inputResizeStartY = e.GetPosition(WorkspaceHost).Y;
+        _inputResizeStartHeight = InputPaneHost.Bounds.Height > 0 ? InputPaneHost.Bounds.Height : InputPaneHost.Height;
+        InputPaneHost.Classes.Add("dragging");
+        InputSplitter.Classes.Add("dragging");
+        e.Pointer.Capture(InputSplitter);
+        e.Handled = true;
+    }
+
+    private void MoveInputResize(object? sender, PointerEventArgs e)
+    {
+        if (!_isResizingInput)
+            return;
+
+        var totalHeight = WorkspaceHost.Bounds.Height > 0 ? WorkspaceHost.Bounds.Height : Math.Max(420, Height - 80);
+        var maxInput = Math.Max(164, totalHeight - 142);
+        var delta = e.GetPosition(WorkspaceHost).Y - _inputResizeStartY;
+        var next = Math.Clamp(_inputResizeStartHeight + delta, 164, maxInput);
+        InputPaneHost.Height = Math.Round(next);
+        if (_observedVm?.ShowWordResult != true && totalHeight > 0)
+            _inputPaneRatio = Math.Clamp(next / totalHeight, 0.25, 0.72);
+        e.Handled = true;
+    }
+
+    private void EndInputResize(object? sender, PointerReleasedEventArgs e)
+    {
+        if (!_isResizingInput)
+            return;
+
+        _isResizingInput = false;
+        InputPaneHost.Classes.Remove("dragging");
+        InputSplitter.Classes.Remove("dragging");
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
 
     private void StartSidebarResize(object? sender, PointerPressedEventArgs e)
     {

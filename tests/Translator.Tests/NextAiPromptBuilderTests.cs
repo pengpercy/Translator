@@ -109,6 +109,8 @@ public class NextAiPromptBuilderTests
         Assert.Equal("en", LanguageCatalog.PickTranslateAutoTargetLang("zh-Hans", "zh-Hans", "en"));
         Assert.Equal("en", LanguageCatalog.PickTranslateAutoTargetLang("zh-Hant", "zh-Hans", "en"));
         Assert.Equal("zh-Hans", LanguageCatalog.PickTranslateAutoTargetLang("en", "zh-Hans", "en"));
+        Assert.Equal("zh-Hans", LanguageCatalog.PickTranslateAutoTargetLang("en", "en", "en"));
+        Assert.Equal("zh-Hans", LanguageCatalog.PickTranslateAutoTargetLang("en", "en-US", "en"));
         Assert.Equal("en", LanguageCatalog.PickTranslateAutoTargetLang("ja", "ja", "en"));
     }
 }

@@ -39,7 +39,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Cache NuGet packages
         uses: actions/cache@v5
         with:
@@ -54,7 +54,7 @@ jobs:
             output="$RUNNER_TEMP/translator-macos/$runtime"
             mkdir -p "$output/symbols"
             dotnet publish src/Translator/Translator.csproj -c Release -o "$output/publish" -r "$runtime" \
-              --self-contained -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
+              --self-contained
             find "$output/publish" -maxdepth 1 \( -name '*.dSYM' -o -name '*.dbg' -o -name '*.pdb' \) \
               -exec mv {} "$output/symbols/" \;
             tar -cf "$output/translator.$runtime.tar" -C "$output/publish" .

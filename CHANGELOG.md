@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.7
+
+- Upgrade target frameworks, build configuration, and CI toolchain to .NET 11, drop `PublishSingleFile` alongside NativeAOT, and use native `windows-11-arm` runners for `win-arm64`.
+- Update download optimization: for this repository's public GitHub Release packages with a valid official SHA-256 digest, probe egress country via `https://ipinfo.io/country` (2s timeout, no IP stored). Only mainland China (`CN`) tries `https://githubproxy.cc/`, `https://ghfast.top/`, and then the official URL; all other regions, failed probes, or missing digests go straight to GitHub. Automatically falls back on timeout, network error, length mismatch, or SHA-256 mismatch, stops immediately on cancellation, cleans up temporary files, and only hands verified downloads to the updater.
+
 ## 0.1.6
 
 - Prevent translating a language into itself (e.g. English to English) by automatically selecting a distinct target language during detection, manual selection, and translation.

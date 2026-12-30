@@ -155,7 +155,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     public bool IsPromptMode => Stage == UpdateStage.Available;
     public bool IsProgressMode => !IsPromptMode;
     public string InstallButtonText => CanInstallUpdate ? "安装更新" : "前往下载页";
-    public bool CanInstallUpdate => !OperatingSystem.IsLinux() || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPIMAGE"));
+    public bool CanInstallUpdate => UpdateAssetSelector.CanInstallCurrentPlatform;
     public bool IsExtracting => Stage == UpdateStage.Extracting;
     public bool IsIndeterminate => Stage == UpdateStage.Checking;
     public bool ShowCancel => Stage is UpdateStage.Checking or UpdateStage.Downloading or UpdateStage.Extracting;
@@ -222,6 +222,7 @@ public sealed partial class UpdateViewModel : ObservableObject
     {
         Release = release;
         var cts = ResetCancellation();
+        string? updateDir = null;
         try
         {
             var asset = UpdateAssetSelector.SelectPreferredAsset(release)
@@ -231,8 +232,7 @@ public sealed partial class UpdateViewModel : ObservableObject
             Progress = 0;
             DetailText = string.Empty;
 
-            var updateDir = Path.Combine(Path.GetTempPath(), "Translator", "updates", NewVersion);
-            Directory.CreateDirectory(updateDir);
+            updateDir = Directory.CreateTempSubdirectory("Translator-update-").FullName;
             var downloadPath = Path.Combine(updateDir, asset.Name);
 
             var downloadProgress = new Progress<(long Received, long Total)>(p =>
@@ -266,6 +266,15 @@ public sealed partial class UpdateViewModel : ObservableObject
         {
             Fail(ex);
             return false;
+        }
+        finally
+        {
+            if (updateDir is not null)
+            {
+                try { Directory.Delete(updateDir, true); }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
         }
     }
 

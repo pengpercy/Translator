@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.12
+
+- Restore verified in-app updates, installation and restart for Linux DEB/RPM packages.
+
 ## 0.1.11
 
 - Keep the update dialog size stable between checking, up-to-date, downloading, extracting and ready-to-install states. Resize only for release details and mirror editing.

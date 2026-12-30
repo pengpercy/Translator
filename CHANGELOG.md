@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.11
+
+- Keep the update dialog size stable between checking, up-to-date, downloading, extracting and ready-to-install states. Resize only for release details and mirror editing.
+
 ## 0.1.10
 
 - On Linux, custom title bar windows now use a 6px corner radius and render a soft drop shadow with matching caption overlay insets when compositing is available (softer when inactive), automatically falling back to flush corners without shadow when maximized or uncomposited.

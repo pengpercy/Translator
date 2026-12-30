@@ -1,10 +1,13 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Xml;
 using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Chrome;
+using Avalonia.VisualTree;
 
 namespace Translator.Helpers;
 
@@ -18,6 +21,9 @@ public static class DesktopWindowChrome
 {
     private static readonly Lazy<CaptionButtonSide> LinuxSide = new(() =>
         DetectLinuxButtonSide() ?? CaptionButtonSide.Right);
+    private static readonly Thickness LinuxShadowInset = new(12, 8, 12, 16);
+    private static readonly CornerRadius LinuxCornerRadius = new(6);
+    private static readonly ConditionalWeakTable<Window, List<Panel>> ChromePanelsByWindow = new();
     private static bool _linuxChromeAttached;
 
     public static CaptionButtonSide? LinuxButtonSide => OperatingSystem.IsLinux() ? LinuxSide.Value : null;
@@ -30,19 +36,34 @@ public static class DesktopWindowChrome
             return;
 
         _linuxChromeAttached = true;
+        Control.LoadedEvent.AddClassHandler<Panel>((panel, _) =>
+        {
+            if (panel.Name is not ("ChromeUnderlay" or "ChromeOverlay") ||
+                panel.TemplatedParent is not WindowDrawnDecorations ||
+                OwnerWindow(panel) is not { } window)
+                return;
+
+            var panels = ChromePanelsByWindow.GetOrCreateValue(window);
+            if (!panels.Contains(panel)) panels.Add(panel);
+            UpdateLinuxWindowChrome(window);
+        });
         TemplatedControl.TemplateAppliedEvent.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
         Control.LoadedEvent.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
         TopLevel.ActualTransparencyLevelProperty.Changed.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
         Window.WindowStateProperty.Changed.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
         Window.ExtendClientAreaToDecorationsHintProperty.Changed.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
+        Window.WindowDecorationsProperty.Changed.AddClassHandler<Window>((window, _) => UpdateLinuxWindowChrome(window));
+        Window.IsActiveProperty.Changed.AddClassHandler<Window>((window, _) => window.Classes.Set("linuxInactive", !window.IsActive));
     }
 
     private static void UpdateLinuxWindowChrome(Window window)
     {
         bool csd = window.ExtendClientAreaToDecorationsHint && window.WindowDecorations != WindowDecorations.None;
+        bool hadCsd = window.Classes.Contains("linuxCsd");
         window.Classes.Set("linuxCsd", csd);
+        window.Classes.Set("linuxInactive", !window.IsActive);
 
-        if (csd && window.TransparencyLevelHint.Count == 0)
+        if (csd && !window.TransparencyLevelHint.Contains(WindowTransparencyLevel.Transparent))
         {
             window.TransparencyLevelHint = [WindowTransparencyLevel.Transparent, WindowTransparencyLevel.None];
         }
@@ -50,7 +71,25 @@ public static class DesktopWindowChrome
         bool rounded = csd
             && window.ActualTransparencyLevel == WindowTransparencyLevel.Transparent
             && window.WindowState == WindowState.Normal;
-        window.CornerRadius = rounded ? new CornerRadius(10) : default;
+        window.Classes.Set("linuxRounded", rounded);
+        if (csd)
+            window.CornerRadius = rounded ? LinuxCornerRadius : default;
+        else if (hadCsd)
+            window.ClearValue(Window.CornerRadiusProperty);
+
+        // Avalonia 12 hosts caption overlays beside the window content. They need the same inset as the frame.
+        if (ChromePanelsByWindow.TryGetValue(window, out var panels))
+        {
+            var inset = rounded ? LinuxShadowInset : default;
+            foreach (var panel in panels) panel.Margin = inset;
+        }
+    }
+
+    private static Window? OwnerWindow(Visual visual)
+    {
+        var root = visual;
+        while (root.GetVisualParent() is { } parent) root = parent;
+        return root as Window ?? root.GetVisualChildren().OfType<Window>().FirstOrDefault();
     }
 
     private static CaptionButtonSide? DetectLinuxButtonSide()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10
+
+- On Linux, custom title bar windows now use a 6px corner radius and render a soft drop shadow with matching caption overlay insets when compositing is available (softer when inactive), automatically falling back to flush corners without shadow when maximized or uncomposited.
+
 ## 0.1.9
 
 - Match the mirror address input in Settings and the update interface to the application theme, with rounded borders and a full focus outline instead of the Fluent bottom accent line.

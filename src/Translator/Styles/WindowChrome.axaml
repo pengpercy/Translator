@@ -133,6 +133,10 @@
                 <ControlTemplate x:DataType="Window">
                     <Panel>
                         <Border Name="PART_TransparencyFallback" IsHitTestVisible="False" />
+                        <Border x:Name="PART_LinuxWindowShadow"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{TemplateBinding CornerRadius}"
+                                IsHitTestVisible="False" />
                         <Border x:Name="PART_LinuxWindowFrame"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="{TemplateBinding CornerRadius}"
@@ -151,13 +155,29 @@
                         </Border>
                         <Border x:Name="PART_LinuxWindowOutline"
                                 BorderThickness="1"
-                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderBrush="{DynamicResource LinuxWindowOutlineBrush}"
                                 CornerRadius="{TemplateBinding CornerRadius}"
-                                IsHitTestVisible="False"
-                                IsVisible="False" />
+                                IsHitTestVisible="False" />
                     </Panel>
                 </ControlTemplate>
             </Setter>
+        </Style>
+        <!-- Keep visibility in styles, so the state selectors can override it. -->
+        <Style Selector="Window /template/ Border#PART_LinuxWindowShadow,
+                         Window /template/ Border#PART_LinuxWindowOutline">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Window.linuxRounded /template/ Border#PART_LinuxWindowShadow">
+            <Setter Property="IsVisible" Value="True" />
+            <Setter Property="Margin" Value="12,8,12,16" />
+            <Setter Property="BoxShadow" Value="0 4 14 0 #4D000000, 0 1 3 0 #26000000" />
+        </Style>
+        <Style Selector="Window.linuxRounded.linuxInactive /template/ Border#PART_LinuxWindowShadow">
+            <Setter Property="BoxShadow" Value="0 3 10 0 #2E000000, 0 1 2 0 #1A000000" />
+        </Style>
+        <Style Selector="Window.linuxRounded /template/ Border#PART_LinuxWindowFrame,
+                         Window.linuxRounded /template/ Border#PART_LinuxWindowOutline">
+            <Setter Property="Margin" Value="12,8,12,16" />
         </Style>
         <Style Selector="Window.linuxCsd /template/ Border#PART_LinuxWindowOutline">
             <Setter Property="IsVisible" Value="True" />

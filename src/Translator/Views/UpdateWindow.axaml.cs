@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -11,54 +10,21 @@ namespace Translator.Views;
 
 public partial class UpdateWindow : Window
 {
-    private const double ProgressWidth = 448;
-    private const double ProgressHeight = 176;
-    private const double PromptWidth = 588;
-    private const double PromptHeight = 452;
-
-    private readonly UpdateViewModel _viewModel;
-
     public UpdateWindow() : this(new UpdateViewModel())
     {
     }
 
     public UpdateWindow(UpdateViewModel viewModel)
     {
-        _viewModel = viewModel;
         InitializeComponent();
         TranslatorWindowChrome.Attach(this);
         DataContext = viewModel;
-        ApplyWindowSize(viewModel.IsPromptMode, recenter: false);
-        viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.CloseRequested += (_, _) => Close();
+        Closing += (_, e) => e.Cancel = !viewModel.CanCancel;
         Closed += (_, _) =>
         {
-            viewModel.PropertyChanged -= OnViewModelPropertyChanged;
             viewModel.Cancel();
         };
-    }
-
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName is nameof(UpdateViewModel.IsPromptMode) or nameof(UpdateViewModel.ShowDismiss))
-            ApplyWindowSize(_viewModel.IsPromptMode, recenter: true);
-    }
-
-    private void ApplyWindowSize(bool isPromptMode, bool recenter)
-    {
-        var targetWidth = isPromptMode ? PromptWidth : ProgressWidth;
-        var targetHeight = isPromptMode ? PromptHeight : ProgressHeight + (_viewModel.ShowDismiss ? 168 : 0);
-
-        if (recenter && IsVisible && Width > 0 && Height > 0)
-        {
-            var scale = RenderScaling > 0 ? RenderScaling : 1.0;
-            var dx = (int)Math.Round((targetWidth - Width) * scale / 2.0);
-            var dy = (int)Math.Round((targetHeight - Height) * scale / 2.0);
-            Position = new PixelPoint(Position.X - dx, Position.Y - dy);
-        }
-
-        Width = targetWidth;
-        Height = targetHeight;
     }
 
     private void DragTitleBar(object? sender, PointerPressedEventArgs e)
@@ -104,7 +70,7 @@ public sealed partial class UpdateViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPromptMode), nameof(IsProgressMode), nameof(WindowTitle), nameof(StageText),
-        nameof(IsIndeterminate), nameof(ShowCancel), nameof(CanCancel), nameof(ShowInstallAndRelaunch), nameof(ShowDismiss))]
+        nameof(IsIndeterminate), nameof(IsExtracting), nameof(ShowCancel), nameof(CanCancel), nameof(ShowInstallAndRelaunch), nameof(ShowDismiss))]
     private UpdateStage _stage = UpdateStage.Checking;
 
     [ObservableProperty]
@@ -121,6 +87,9 @@ public sealed partial class UpdateViewModel : ObservableObject
 
     public bool IsPromptMode => Stage == UpdateStage.Available;
     public bool IsProgressMode => !IsPromptMode;
+    public string InstallButtonText => CanInstallUpdate ? "安装更新" : "前往下载页";
+    public bool CanInstallUpdate => !OperatingSystem.IsLinux() || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("APPIMAGE"));
+    public bool IsExtracting => Stage == UpdateStage.Extracting;
     public bool IsIndeterminate => Stage == UpdateStage.Checking;
     public bool ShowCancel => Stage is UpdateStage.Checking or UpdateStage.Downloading or UpdateStage.Extracting;
     public bool CanCancel => Stage != UpdateStage.Extracting;
@@ -128,15 +97,15 @@ public sealed partial class UpdateViewModel : ObservableObject
     public bool ShowDismiss => Stage is UpdateStage.UpToDate or UpdateStage.Failed;
 
     public string WindowTitle => IsPromptMode ? "软件更新" : $"正在更新 {AppName}";
-    public string UpdateTitleText => $"发现 {AppName} 新版本！";
-    public string UpdateDescriptionText => $"{AppName} {NewVersion} 现已发布，您当前版本为 {CurrentVersion}。是否立即下载并安装？";
+    public string UpdateTitleText => $"新版本的 {AppName} 已经发布";
+    public string UpdateDescriptionText => $"{AppName} {NewVersion} 可供下载，您现在的版本是 {CurrentVersion}。要现在下载吗？";
 
     public string StageText => Stage switch
     {
         UpdateStage.Checking => "正在检查更新…",
         UpdateStage.Downloading => "正在下载更新…",
         UpdateStage.Extracting => "正在解压更新…",
-        UpdateStage.ReadyToInstall => "更新已准备就绪",
+        UpdateStage.ReadyToInstall => "可以开始安装了",
         UpdateStage.UpToDate => "当前已是最新版本",
         UpdateStage.Failed => "更新失败",
         _ => string.Empty
@@ -167,7 +136,7 @@ public sealed partial class UpdateViewModel : ObservableObject
 
             ShowAvailable(release);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
         }
         catch (Exception ex)
@@ -201,6 +170,7 @@ public sealed partial class UpdateViewModel : ObservableObject
 
             var downloadProgress = new Progress<(long Received, long Total)>(p =>
             {
+                if (Stage != UpdateStage.Downloading || cts.IsCancellationRequested) return;
                 Progress = p.Total > 0 ? (double)p.Received / p.Total : 0;
                 DetailText = p.Total > 0
                     ? $"{FormatSize(p.Received)} / {FormatSize(p.Total)}"
@@ -210,17 +180,18 @@ public sealed partial class UpdateViewModel : ObservableObject
             using var service = new UpdateService();
             await service.DownloadUpdateAsync(asset, downloadPath, downloadProgress, cts.Token);
 
+            cts.Token.ThrowIfCancellationRequested();
             Stage = UpdateStage.Extracting;
             Progress = 0;
-            DetailText = "正在校验并解压更新包…";
-            _stagedUpdatePath = await UpdateApplier.PrepareAsync(downloadPath, new Progress<double>(p => Progress = p), cts.Token);
+            DetailText = string.Empty;
+            _stagedUpdatePath = await UpdateApplier.PrepareAsync(downloadPath, new Progress<double>(p => { if (Stage == UpdateStage.Extracting && !cts.IsCancellationRequested) Progress = p; }), cts.Token);
 
             Progress = 1;
-            DetailText = $"{AppName} {NewVersion} 已就绪，点击「安装并重启」完成更新。";
+            DetailText = string.Empty;
             Stage = UpdateStage.ReadyToInstall;
             return true;
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
             return false;
         }
@@ -232,7 +203,19 @@ public sealed partial class UpdateViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task InstallUpdate() => DownloadAndPrepareAsync(Release);
+    private Task InstallUpdate()
+    {
+        if (CanInstallUpdate) return DownloadAndPrepareAsync(Release);
+        var url = Release.HtmlUrl;
+        if (string.IsNullOrWhiteSpace(url)) url = "https://github.com/pengpercy/Translator/releases/latest";
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+            CloseRequested?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception ex) { Fail(ex); }
+        return Task.CompletedTask;
+    }
 
     [RelayCommand]
     private void SkipThisVersion()

@@ -3,6 +3,7 @@
 ## 0.1.9
 
 - Match the mirror address input in Settings and the update interface to the application theme, with rounded borders and a full focus outline instead of the Fluent bottom accent line.
+- Align the staged update dialog, render formatted release notes and make the mirror editor expand with the window. Offer the release page when Linux packages cannot self-update.
 
 ## 0.1.8
 

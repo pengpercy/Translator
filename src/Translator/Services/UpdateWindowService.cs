@@ -11,6 +11,7 @@ public static class UpdateWindowService
 {
     private static UpdateWindow? _currentWindow;
     private static bool _isPreparingInBackground;
+    private static UpdateViewModel? _backgroundViewModel;
 
     public static bool ActivateExisting()
     {
@@ -27,6 +28,11 @@ public static class UpdateWindowService
     public static void CheckInteractively(AppServices services, Window? owner)
     {
         if (ActivateExisting()) return;
+        if (_backgroundViewModel is { } background)
+        {
+            Show(background, owner);
+            return;
+        }
 
         var viewModel = new UpdateViewModel(services);
         Show(viewModel, owner);
@@ -52,7 +58,7 @@ public static class UpdateWindowService
             return;
 
         var viewModel = new UpdateViewModel(services);
-        if (!services.Settings.AutoInstallUpdates)
+        if (!services.Settings.AutoInstallUpdates || !viewModel.CanInstallUpdate)
         {
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
@@ -63,7 +69,9 @@ public static class UpdateWindowService
             return;
         }
 
+        if (_currentWindow is not null) return;
         _isPreparingInBackground = true;
+        _backgroundViewModel = viewModel;
         try
         {
             if (!await viewModel.DownloadAndPrepareAsync(release))
@@ -72,6 +80,7 @@ public static class UpdateWindowService
         finally
         {
             _isPreparingInBackground = false;
+            _backgroundViewModel = null;
         }
 
         await Dispatcher.UIThread.InvokeAsync(() =>

@@ -40,14 +40,14 @@ public partial class UpdateWindow : Window
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(UpdateViewModel.IsPromptMode))
+        if (e.PropertyName is nameof(UpdateViewModel.IsPromptMode) or nameof(UpdateViewModel.ShowDismiss))
             ApplyWindowSize(_viewModel.IsPromptMode, recenter: true);
     }
 
     private void ApplyWindowSize(bool isPromptMode, bool recenter)
     {
         var targetWidth = isPromptMode ? PromptWidth : ProgressWidth;
-        var targetHeight = isPromptMode ? PromptHeight : ProgressHeight;
+        var targetHeight = isPromptMode ? PromptHeight : ProgressHeight + (_viewModel.ShowDismiss ? 168 : 0);
 
         if (recenter && IsVisible && Width > 0 && Height > 0)
         {

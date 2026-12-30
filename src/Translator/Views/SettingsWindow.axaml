@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:source="using:Translator.Views"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Translator.ViewModels"
         xmlns:models="using:Translator.Core.Models"
@@ -188,6 +189,7 @@
                                         <ToggleSwitch Grid.Column="1" Classes="mac" IsChecked="{Binding AutoInstallUpdates}" AutomationProperties.Name="自动下载并安装更新" />
                                     </Grid>
                                 </Border>
+                                <Border Classes="settingsRow"><source:DownloadSourceRow /></Border>
                                 <Border Classes="settingsRow">
                                     <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                                         <TextBlock Text="当前版本" VerticalAlignment="Center" />
@@ -502,6 +504,7 @@
                     </StackPanel>
                     <Border Classes="settingsCard">
                         <StackPanel>
+                            <Border Classes="settingsRow"><source:DownloadSourceRow /></Border>
                             <Border Classes="settingsRow">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                                     <TextBlock Text="当前版本" VerticalAlignment="Center" />

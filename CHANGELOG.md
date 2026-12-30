@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8
+
+- Add a persistent custom HTTPS mirror option in Settings and the update interface. Save a blank address to restore automatic selection.
+- Try githubproxy.cc, gh-proxy.com, ghfast.top and GitHub in that order on mainland China. A custom mirror takes priority worldwide and falls back directly to GitHub. Official SHA-256 verification remains required for mirrored downloads.
+
 ## 0.1.7
 
 - Upgrade target frameworks, build configuration, and CI toolchain to .NET 11, drop `PublishSingleFile` alongside NativeAOT, and use native `windows-11-arm` runners for `win-arm64`.

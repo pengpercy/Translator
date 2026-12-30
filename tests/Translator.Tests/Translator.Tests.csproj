@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\Translator\Services\UpdateService.cs" Link="UpdateService.cs" />
+    <Compile Include="..\..\src\Translator\Services\UpdateMirror.cs" Link="UpdateMirror.cs" />
     <ProjectReference Include="..\..\src\Translator.Core\Translator.Core.csproj" />
   </ItemGroup>
 

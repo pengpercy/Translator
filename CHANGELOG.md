@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.9
+
+- Match the mirror address input in Settings and the update interface to the application theme, with rounded borders and a full focus outline instead of the Fluent bottom accent line.
+
 ## 0.1.8
 
 - Add a persistent custom HTTPS mirror option in Settings and the update interface. Save a blank address to restore automatic selection.
